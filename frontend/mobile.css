@@ -207,3 +207,200 @@
     scroll-margin-top: 156px;
   }
 }
+
+
+/* Tablet / iPad optimization — portrait 768–860 and landscape 861–1194.
+   Phone (<=767) and desktop (>=1195) stay on their existing rules. */
+
+@media (min-width: 768px) and (max-width: 1194px) {
+  html, body { overflow-x: clip; max-width: 100%; }
+
+  header.topbar .qgw-btn,
+  header.topbar #qg-lang-btn,
+  header.topbar .status-pill,
+  header.topbar .nav-cta,
+  header.topbar .brand {
+    min-height: 44px;
+  }
+  header.topbar .nav-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  header.topbar .nav-links a.active::after { bottom: 4px; }
+
+  button,
+  .btn-primary,
+  .btn-secondary,
+  .qgt-tab,
+  .copy-btn,
+  .mc-act-btn,
+  .nav-cta,
+  .qg-tour-btn,
+  .qg-tour-welcome-go,
+  .qg-tour-welcome-skip,
+  #qg-tour-launch,
+  .qg-lang-opt {
+    min-height: 44px;
+  }
+
+  /* iPadOS Safari zooms focused fields under 16px */
+  input, select, textarea,
+  #qg-lang-search,
+  .field-select,
+  .field-input,
+  .text-input,
+  .token-addr-input,
+  #mc-addr-input {
+    font-size: 16px !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  .qg-token-logo,
+  .token-orb-badge,
+  .planet-card .bt-stack > .qg-token-logo {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .table-wrap,
+  div[style*="overflow-x"] {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #qgLangGate {
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  #qg-lang-modal {
+    max-width: min(720px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+  }
+  .qg-tour-welcome-card,
+  #qg-tour-card {
+    max-width: min(460px, calc(100vw - 48px)) !important;
+    box-sizing: border-box !important;
+  }
+  #qg-tour-welcome {
+    box-sizing: border-box;
+    padding: 16px;
+  }
+
+  .container, .wrap, main, section, .panel-card, .planet-card, .leap-hud {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* iPad portrait: two-column planet cards instead of the phone single column. */
+@media (min-width: 768px) and (max-width: 860px) {
+  .planet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .console-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header.topbar .qgw-btn,
+  header.topbar #qg-lang-btn,
+  header.topbar .status-pill {
+    min-height: 44px;
+  }
+  html { scroll-padding-top: 88px; }
+  #quantum-gate, #planets, #leap-console, #launchpad, #crew, #planet-grid {
+    scroll-margin-top: 88px;
+  }
+}
+
+/* iPad landscape: the desktop header is fixed and wraps its nav onto a
+   second row. Keep that bar in normal flow so the taller wrapped header
+   cannot cover the hero eyebrow, Mission Control heading, or Angel DAO pill. */
+@media (min-width: 861px) and (max-width: 1194px) {
+  body { padding-top: 0 !important; }
+
+  header.topbar {
+    position: sticky !important;
+    top: 0;
+    left: auto;
+    right: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 64px;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+  header.topbar .nav-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+  header.topbar .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 2px;
+  }
+
+  .hero-launchpad {
+    padding-top: 28px !important;
+    min-height: 0 !important;
+  }
+  .mc-main { padding-top: 22px !important; }
+  .wrap { padding-top: 28px !important; }
+
+  .planet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html { scroll-padding-top: 128px; }
+  #quantum-gate, #planets, #leap-console, #launchpad, #crew, #planet-grid {
+    scroll-margin-top: 128px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 768px) and (max-width: 1366px) {
+  input, select, textarea, #qg-lang-search {
+    font-size: 16px !important;
+  }
+}
+
+/* Landscape tablet header: keep brand + language/status/wallet on row 1,
+   and the section links on row 2, even when the wrap class is absent. */
+@media (min-width: 861px) and (max-width: 1194px) {
+  header.topbar {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+  header.topbar .brand { grid-column: 1; grid-row: 1; }
+  header.topbar .nav-right {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+  }
+  header.topbar .nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    width: 100%;
+  }
+}
