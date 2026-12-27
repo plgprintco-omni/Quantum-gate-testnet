@@ -236,7 +236,7 @@
   var applying = false;
 
   function isLangUi(el) {
-    return !!(el && el.closest && el.closest('#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui]'));
+    return !!(el && el.closest && el.closest('#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui],#qg-tour-root,#qg-tour-welcome,#qg-tour-launch'));
   }
 
   function translateTextNode(node) {
@@ -277,12 +277,12 @@
     if (root.nodeType === 3) { translateTextNode(root); return; }
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
     if (root.nodeType === 1) {
-      if (root.matches && root.matches('script,style,noscript,textarea,#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui]')) return;
+      if (root.matches && root.matches('script,style,noscript,textarea,#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui],#qg-tour-root,#qg-tour-welcome,#qg-tour-launch')) return;
       translateAttrs(root);
     }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: function (n) {
-        if (n.nodeType === 1 && n.matches && n.matches('script,style,noscript,textarea,#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui]')) return NodeFilter.FILTER_REJECT;
+        if (n.nodeType === 1 && n.matches && n.matches('script,style,noscript,textarea,#qg-lang-root,#qg-lang-btn,[data-qg-lang-ui],#qg-tour-root,#qg-tour-welcome,#qg-tour-launch')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -590,6 +590,7 @@
     if (IDX[code] === undefined && code !== 'en') code = 'en';
     current = code;
     runAll();
+    try { window.dispatchEvent(new CustomEvent('qg:language-changed', { detail: { lang: code } })); } catch (e) {}
   }
 
   function normLang(v) {
