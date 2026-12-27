@@ -1,0 +1,66 @@
+pragma language_version 0.29;
+
+import CompactStandardLibrary;
+
+// Quantum Gate — Midnight Spoke Zero-Burn Fixed-Supply Lock-and-Release Vault
+// Fixed supply is sealed at deployment; mint authority does not exist; returned tokens
+// are locked back into spokeVaultBalance (ZERO burn).
+
+export sealed ledger fixedSupply: Uint<64>;
+export sealed ledger authority: Bytes<32>;
+export ledger spokeVaultBalance: Uint<64>;
+export ledger bridgedSupply: Uint<64>;
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+export ledger totalReleases: Counter;
+export ledger totalLocks: Counter;
+
+witness localAuthoritySecret(): Bytes<32>;
+
+constructor(initialSupply: Uint<64>, bridgeAuthority: Bytes<32>) {
+  const sup = disclose(initialSupply);
+  assert(sup > 0, "Initial supply must be positive");
+  fixedSupply = sup;
+  authority = disclose(bridgeAuthority);
+  spokeVaultBalance = sup;
+  bridgedSupply = 0;
+}
+
+// Bridge XRPL -> Midnight: release BFUZZY from spoke vault to recipient
+export circuit releaseFromVault(recipient: Bytes<32>, amount: Uint<64>): [] {
+  const authHash = persistentHash<Bytes<32>>(localAuthoritySecret());
+  assert(authHash == authority, "Unauthorized bridge authority");
+
+  const toAddr = disclose(recipient);
+  const amt = disclose(amount);
+  assert(amt > 0, "Amount must be positive");
+  assert(spokeVaultBalance >= amt, "Insufficient spoke vault balance");
+
+  spokeVaultBalance = (spokeVaultBalance - amt) as Uint<64>;
+  bridgedSupply = (bridgedSupply + amt) as Uint<64>;
+  assert(spokeVaultBalance + bridgedSupply == fixedSupply, "Fixed-supply invariant violated");
+
+  const prev = balances.member(toAddr) ? balances.lookup(toAddr) : (0 as Uint<64>);
+  balances.insert(toAddr, (prev + amt) as Uint<64>);
+  totalReleases.increment(1);
+}
+
+// Bridge Midnight -> XRPL: lock BFUZZY back into spoke vault (ZERO BURN)
+export circuit lockToVault(sender: Bytes<32>, amount: Uint<64>): [] {
+  const authHash = persistentHash<Bytes<32>>(localAuthoritySecret());
+  assert(authHash == authority, "Unauthorized bridge authority");
+
+  const fromAddr = disclose(sender);
+  const amt = disclose(amount);
+  assert(amt > 0, "Amount must be positive");
+  assert(bridgedSupply >= amt, "Insufficient bridged supply");
+  assert(balances.member(fromAddr), "Sender has no balance");
+
+  const prev = balances.lookup(fromAddr);
+  assert(prev >= amt, "Insufficient sender balance");
+
+  balances.insert(fromAddr, (prev - amt) as Uint<64>);
+  bridgedSupply = (bridgedSupply - amt) as Uint<64>;
+  spokeVaultBalance = (spokeVaultBalance + amt) as Uint<64>;
+  assert(spokeVaultBalance + bridgedSupply == fixedSupply, "Fixed-supply invariant violated");
+  totalLocks.increment(1);
+}

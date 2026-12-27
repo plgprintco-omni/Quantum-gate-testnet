@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quantum Gate — Community Angel DAO Proposal</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #131d33;
+      --border: #1f2e4d;
+      --border-strong: #2d4370;
+      --text: #f1f5f9;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --blue: #38bdf8;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --red: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 50% 0%, #101b36 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 100px 20px 64px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 14px;
+      color: var(--blue);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .pill {
+      font-size: 12px;
+      color: var(--text-2);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 {
+      font-size: clamp(26px, 4.5vw, 36px);
+      line-height: 1.18;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .summary {
+      font-size: 16px;
+      color: var(--text-2);
+      margin: 0 0 28px;
+    }
+    section {
+      margin-top: 36px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    .caption {
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin: 0 0 14px;
+    }
+    p {
+      margin: 0 0 14px;
+      color: var(--text-2);
+      font-size: 15px;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .metric .val {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+    .metric .lbl {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .metric .det {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      background: var(--surface);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .input-row label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .input-row input {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 15px;
+      font-family: var(--mono);
+      width: 170px;
+    }
+    .props {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .prop {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .prop .k { color: var(--text-2); }
+    .prop .v { color: var(--text); font-weight: 600; font-family: var(--mono); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      margin-top: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text-3);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .num { font-family: var(--mono); text-align: right; }
+    .steps {
+      display: grid;
+      gap: 10px;
+    }
+    .step {
+      display: flex;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .step-num {
+      flex: 0 0 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--text); }
+    .step p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .pc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .pc-card h3 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+    }
+    .pc-card.pros h3 { color: var(--green); }
+    .pc-card.cons h3 { color: var(--red); }
+    .pc-card ul, .guard-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    .pc-card li, .guard-list li { margin-bottom: 8px; }
+    .callout {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .callout strong {
+      display: block;
+      color: var(--amber);
+      margin-bottom: 6px;
+      font-size: 14.5px;
+    }
+    .callout p { margin: 0; color: var(--text); font-size: 14px; }
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--blue); text-decoration: none; }
+  </style>
+  <link rel="stylesheet" href="./styles.css?v=20261226mob1">
+  <link rel="canonical" href="https://quantumgate.bcdex.app/angel-dao.html">
+  <meta property="og:url" content="https://quantumgate.bcdex.app/angel-dao.html">
+  <meta property="og:site_name" content="Quantum Gate">
+  <link rel="stylesheet" href="./wallet-connect.css?v=20261226mob1">
+<link rel="stylesheet" href="./tour.css?v=20261226mob1">
+  <link rel="stylesheet" href="./i18n.css?v=20261226mob1">
+  <link rel="stylesheet" href="./mobile.css?v=20261226mob2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.6"/>
+          <ellipse cx="12" cy="12" rx="10.8" ry="4.2" transform="rotate(-24 12 12)" stroke="#f59e0b" stroke-width="1.3"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.3">QG</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">QUANTUM GATE</span>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html#quantum-gate">Quantum Gate</a>
+      <a href="./index.html#planets">Planets</a>
+      <a href="./index.html#leap-console">Quantum Leap</a>
+      <a href="./index.html#launchpad">Launchpad</a>
+      <a href="./network.html">Mission Control</a>
+      <a href="./index.html#crew">Crew &amp; Partners</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="status-pill" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;"><span class="pulse-dot green"></span>LIVE TESTNET</span>
+      <a class="nav-cta" href="./network.html">Mission Control →</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="top-bar" style="justify-content:flex-end;border:none;padding-bottom:8px;"><span class="pill">Draft Proposal · Community Review</span></div>
+
+    <h1>Community Angel DAO Proposal</h1>
+    <p class="summary">
+      A community-funded $1,000,000 Angel Pool that replaces the team wallet, automatically
+      redistributes 0.25% of multi-token bridge fees pro-rata to early backers, and grants DAO
+      voting rights to steer the protocol.
+    </p>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="val">$1,000,000</div>
+        <div class="lbl">Angel Pool Cap</div>
+        <div class="det">Closes once filled</div>
+      </div>
+      <div class="metric">
+        <div class="val">0.25%</div>
+        <div class="lbl">Bridge Fee Share</div>
+        <div class="det">Pro-rata to pool</div>
+      </div>
+      <div class="metric">
+        <div class="val">0%</div>
+        <div class="lbl">Team Wallet</div>
+        <div class="det">Replaced by DAO</div>
+      </div>
+      <div class="metric">
+        <div class="val">Pro-Rata</div>
+        <div class="lbl">DAO Voting</div>
+        <div class="det">Weighted by stake</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Visual Guide: How the Multi-Sender Splits Fees</h2>
+      <p class="caption">
+        Tap a sample bridge fee batch below to see how one pot of collected bridge fees gets divvied
+        up automatically across every registered Angel wallet.
+      </p>
+
+      <div class="seg-row" id="batch-buttons">
+        <button class="seg-btn" data-batch="1000">$1,000 fee batch</button>
+        <button class="seg-btn active" data-batch="10000">$10,000 fee batch</button>
+        <button class="seg-btn" data-batch="50000">$50,000 fee batch</button>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 660 475" width="100%" role="img" aria-label="Visual diagram showing the $1M Angel Pool, DAO voting rights, and how the Multi-Sender divvies up 0.25% bridge fees pro-rata" style="display:block;">
+          <defs>
+            <marker id="arrow-neutral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+
+          <text x="14" y="22" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="0.06em">
+            STEP 1 · RAISE $1M &amp; LOCK IN THE LIST (NO TEAM WALLET)
+          </text>
+
+          <rect x="14" y="34" width="172" height="112" rx="12" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <text x="28" y="56" fill="#f1f5f9" font-size="13" font-weight="600">Community Backers</text>
+          <text x="28" y="74" fill="#94a3b8" font-size="11">Anyone can contribute</text>
+          <rect x="28" y="84" width="144" height="22" rx="6" fill="#0e1525" stroke="#2d4370" />
+          <text x="36" y="99" fill="#f1f5f9" font-size="10.5" font-family="ui-monospace, monospace">$100 · $1K · $10K · $50K</text>
+          <text x="28" y="132" fill="#64748b" font-size="10.5">Registered wallet to receive funds</text>
+
+          <line x1="186" y1="90" x2="226" y2="90" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+          <rect x="232" y="34" width="184" height="112" rx="12" fill="#0e1525" stroke="#38bdf8" stroke-width="1.8" />
+          <rect x="232" y="34" width="184" height="6" rx="3" fill="#38bdf8" />
+          <text x="324" y="64" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="600">$1,000,000 Angel Pool</text>
+          <text x="324" y="84" text-anchor="middle" fill="#94a3b8" font-size="11.5">Hard cap · Closes when full</text>
+          <text x="324" y="106" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="600">0% Team Wallet</text>
+          <text x="324" y="124" text-anchor="middle" fill="#64748b" font-size="10.5">Funds build &amp; launch</text>
+
+          <path d="M 416 72 C 440 72, 438 62, 460 62" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-neutral)" />
+          <path d="M 416 108 C 440 108, 438 118, 460 118" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow-neutral)" />
+
+          <rect x="466" y="34" width="180" height="52" rx="10" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <circle cx="482" cy="52" r="4" fill="#38bdf8" />
+          <text x="492" y="56" fill="#f1f5f9" font-size="12" font-weight="600">Multi-Sender List</text>
+          <text x="480" y="74" fill="#94a3b8" font-size="10.5">Registered payout wallet + %</text>
+
+          <rect x="466" y="94" width="180" height="52" rx="10" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <circle cx="482" cy="112" r="4" fill="#22d3ee" />
+          <text x="492" y="116" fill="#f1f5f9" font-size="12" font-weight="600">DAO Voting Rights</text>
+          <text x="480" y="134" fill="#94a3b8" font-size="10.5">Steers listings &amp; direction</text>
+
+          <line x1="14" y1="170" x2="646" y2="170" stroke="#1f2e4d" stroke-width="1" stroke-dasharray="4 4" />
+
+          <text x="14" y="196" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="0.06em">
+            STEP 2 · HOW THE MULTI-SENDER DIVVIES UP BRIDGE FEES AUTOMATICALLY
+          </text>
+
+          <rect x="14" y="258" width="154" height="112" rx="12" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <text x="91" y="286" text-anchor="middle" fill="#f1f5f9" font-size="13" font-weight="600">Bridge Trades</text>
+          <text x="91" y="305" text-anchor="middle" fill="#94a3b8" font-size="11">Every token &amp; chain</text>
+          <text x="91" y="321" text-anchor="middle" fill="#94a3b8" font-size="11">across BC DEX</text>
+          <rect x="30" y="334" width="122" height="22" rx="6" fill="#0e1525" stroke="#38bdf8" />
+          <text x="91" y="349" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">0.25% bridge fee</text>
+
+          <line x1="168" y1="314" x2="212" y2="314" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-blue)" />
+
+          <rect x="218" y="246" width="166" height="136" rx="14" fill="#0e1525" stroke="#38bdf8" stroke-width="2" />
+          <text x="301" y="274" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="600">Multi-Sender</text>
+          <text x="301" y="292" text-anchor="middle" fill="#94a3b8" font-size="11">One pot → many wallets</text>
+          <rect x="236" y="304" width="130" height="34" rx="8" fill="#131d33" stroke="#2d4370" />
+          <text id="svg-batch-total" x="301" y="326" text-anchor="middle" fill="#f1f5f9" font-size="15" font-weight="700" font-family="ui-monospace, monospace">$10,000</text>
+          <text x="301" y="356" text-anchor="middle" fill="#64748b" font-size="10.5">Splits automatically by</text>
+          <text x="301" y="370" text-anchor="middle" fill="#64748b" font-size="10.5">each backer's % share</text>
+
+          <!-- Fan-out paths & wallet cards -->
+          <path d="M 384 314 C 412 314, 412 250, 440 250" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-neutral)" />
+          <rect x="446" y="230" width="200" height="40" rx="9" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <rect x="446" y="230" width="5" height="40" rx="2.5" fill="#38bdf8" />
+          <text x="460" y="247" fill="#f1f5f9" font-size="11.5" font-weight="600">Angel #1 (5%)</text>
+          <text x="460" y="262" fill="#64748b" font-size="10">Put in $50,000</text>
+          <text id="svg-p1" x="636" y="255" text-anchor="end" fill="#34d399" font-size="13" font-weight="700" font-family="ui-monospace, monospace">+$500</text>
+
+          <path d="M 384 314 C 412 314, 412 302, 440 302" fill="none" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-neutral)" />
+          <rect x="446" y="282" width="200" height="40" rx="9" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <rect x="446" y="282" width="5" height="40" rx="2.5" fill="#22d3ee" />
+          <text x="460" y="299" fill="#f1f5f9" font-size="11.5" font-weight="600">Angel #2 (1%)</text>
+          <text x="460" y="314" fill="#64748b" font-size="10">Put in $10,000</text>
+          <text id="svg-p2" x="636" y="307" text-anchor="end" fill="#34d399" font-size="13" font-weight="700" font-family="ui-monospace, monospace">+$100</text>
+
+          <path d="M 384 314 C 412 314, 412 354, 440 354" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-neutral)" />
+          <rect x="446" y="334" width="200" height="40" rx="9" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <rect x="446" y="334" width="5" height="40" rx="2.5" fill="#fbbf24" />
+          <text x="460" y="351" fill="#f1f5f9" font-size="11.5" font-weight="600">Angel #3 (0.1%)</text>
+          <text x="460" y="366" fill="#64748b" font-size="10">Put in $1,000</text>
+          <text id="svg-p3" x="636" y="359" text-anchor="end" fill="#34d399" font-size="13" font-weight="700" font-family="ui-monospace, monospace">+$10</text>
+
+          <path d="M 384 314 C 412 314, 412 406, 440 406" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-neutral)" />
+          <rect x="446" y="386" width="200" height="40" rx="9" fill="#131d33" stroke="#1f2e4d" stroke-width="1.2" />
+          <rect x="446" y="386" width="5" height="40" rx="2.5" fill="#64748b" />
+          <text x="460" y="403" fill="#f1f5f9" font-size="11.5" font-weight="600">Rest of Pool (93.9%)</text>
+          <text x="460" y="418" fill="#64748b" font-size="10">Put in $939,000</text>
+          <text id="svg-p4" x="636" y="411" text-anchor="end" fill="#f1f5f9" font-size="13" font-weight="700" font-family="ui-monospace, monospace">+$9,390</text>
+
+          <path d="M 546 432 C 546 458, 91 458, 91 376" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow-neutral)" />
+          <rect x="172" y="441" width="316" height="24" rx="12" fill="#0e1525" stroke="#2d4370" />
+          <text x="330" y="457" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="500">
+            Backers use &amp; promote the bridge → bigger fee splits
+          </text>
+        </svg>
+      </div>
+      <p style="margin-top:14px;">
+        A multi-sender takes one bucket of collected bridge fees and fans it out proportionally to
+        every registered Angel wallet at once. If a backer puts in $50,000 of the $1,000,000 pool
+        (5%), they receive 5% of every fee batch — and because their own trades feed back into the
+        pool, backers have a direct reason to use and promote the bridge.
+      </p>
+    </section>
+
+    <section>
+      <h2>Market Benchmark &amp; Interactive Payout Calculator</h2>
+      <p class="caption">
+        Live reference: FOMO routes cross-chain trades across 9 chains plus Hyperliquid perps,
+        averaging $18M–$21.5M/day in spot volume ($728M–$800M over 30 days) and $6.56M in 30-day
+        fees as of Dec 25, 2026 (DefiLlama &amp; OpenChainBench).
+      </p>
+
+      <div class="seg-row" id="tier-buttons">
+        <button class="seg-btn" data-vol="250000">$250K/d</button>
+        <button class="seg-btn active" data-vol="1000000">$1M/d</button>
+        <button class="seg-btn" data-vol="5000000">$5M/d</button>
+        <button class="seg-btn" data-vol="10000000">$10M/d</button>
+        <button class="seg-btn" data-vol="20000000">$20M/d</button>
+      </div>
+
+      <div class="input-row">
+        <label for="contrib-input">Sample Angel Contribution (USD):</label>
+        <input id="contrib-input" type="number" min="1" max="1000000" value="5000" />
+      </div>
+
+      <div class="props">
+        <div class="prop"><span class="k">Pool Share</span><span class="v" id="out-share">0.500% of $1M pool</span></div>
+        <div class="prop"><span class="k">Daily / Annual Pool Fees (0.25%)</span><span class="v" id="out-pool">$2,500 / day — $912,500 / year</span></div>
+        <div class="prop"><span class="k">Estimated Annual Payout &amp; Payback</span><span class="v" id="out-user">$4,563 / year (13.2 mos)</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Daily Volume</th>
+              <th>Benchmark</th>
+              <th class="num">Daily Pool (0.25%)</th>
+              <th class="num">Annual Pool</th>
+              <th class="num">Annual / $1K</th>
+              <th class="num">Payback</th>
+            </tr>
+          </thead>
+          <tbody id="scenario-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Step-by-Step Breakdown</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Open $1M Community Raise</h3>
+            <p>Anyone can contribute until the $1,000,000 cap is filled, at which point the Angel Pool closes permanently.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Registered Wallet to Receive Funds</h3>
+            <p>Each contributor sets a verified registered wallet to receive funds (self-custody) on the payout and DAO voting list, keeping payouts safe even if they send from an exchange.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h3>0.25% Bridge Fee Redistribution</h3>
+            <p>0.25% of bridge fees across all supported tokens flows into the Angel Pool and splits pro-rata to registered wallets.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h3>Decentralized DAO Governance</h3>
+            <p>Contributors vote on Launchpad listings, chain expansions, and treasury grants with zero centralized team wallet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Strengths &amp; Risks to Review</h2>
+      <div class="pros-cons">
+        <div class="pc-card pros">
+          <h3>What Works Well</h3>
+          <ul>
+            <li>Turns early backers into active promoters with real skin in the game.</li>
+            <li>Zero team wallet builds immediate community trust.</li>
+            <li>Multi-token Launchpad model scales payouts as new token rails launch.</li>
+            <li>Even 5% of FOMO's spot volume ($1M/day) generates ~$912K/year for the pool.</li>
+          </ul>
+        </div>
+        <div class="pc-card cons">
+          <h3>Risks to Solve Before Launch</h3>
+          <ul>
+            <li>Auto-whitelisting raw sending wallets locks out anyone who sends from a centralized exchange.</li>
+            <li>Push multi-sending to hundreds of wallets wastes gas on dust payouts.</li>
+            <li>Uncapped contributions allow a few whales to dominate early DAO votes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recommended Pre-Launch Guardrails</h2>
+      <div class="callout">
+        <strong>Legal structure comes first</strong>
+        <p>
+          Accepting contributions from the general public in exchange for a passive cut of bridge
+          fees is likely treated as an unregistered securities offering under Canadian (CSA) and US
+          (SEC) rules. Review the structure with a crypto securities attorney before opening the
+          raise — options include limiting revenue-share participation to verified accredited
+          investors under an exemption, or tying public DAO rewards to active governance or staking
+          rather than a passive cash return.
+        </p>
+      </div>
+      <ul class="guard-list">
+        <li>Require a signed self-custody registration instead of auto-whitelisting whatever address sends funds.</li>
+        <li>Use an on-chain claimable fee vault (pull model) so backers claim on demand with minimal gas waste.</li>
+        <li>Consider a per-wallet contribution cap (such as $25K–$50K) to keep DAO voting broadly decentralized.</li>
+        <li>Define how ongoing RPC, audit, and infrastructure bills are paid via DAO-approved operating grants with no team wallet.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Quantum Gate · Multi-Token Cross-Chain Protocol</span>
+      <span><a href="/">← Back to Quantum Gate Preview</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const CAP = 1000000;
+    const RATE = 0.0025;
+    const SCENARIOS = [
+      { vol: 250000, label: "$250K / day", note: "Early launch baseline" },
+      { vol: 1000000, label: "$1M / day", note: "~5% of FOMO spot volume" },
+      { vol: 5000000, label: "$5M / day", note: "~25% of FOMO spot volume" },
+      { vol: 10000000, label: "$10M / day", note: "~50% of FOMO spot volume" },
+      { vol: 20000000, label: "$20M / day", note: "Parity with FOMO spot" }
+    ];
+
+    let activeVol = 1000000;
+
+    function fmtUsd(n) {
+      if (n >= 1000000) return "$" + (n / 1000000).toFixed(2) + "M";
+      if (n >= 1000) return "$" + Math.round(n).toLocaleString("en-US");
+      return "$" + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(2));
+    }
+
+    function fmtPayback(annual, principal) {
+      if (annual <= 0 || principal <= 0) return "—";
+      const mos = (principal / annual) * 12;
+      if (mos < 1) return "< 1 mo";
+      if (mos >= 120) return (mos / 12).toFixed(1) + " yrs";
+      return mos.toFixed(1) + " mos";
+    }
+
+    function updateBatch(batch) {
+      document.getElementById("svg-batch-total").textContent = fmtUsd(batch);
+      document.getElementById("svg-p1").textContent = "+" + fmtUsd(batch * 0.05);
+      document.getElementById("svg-p2").textContent = "+" + fmtUsd(batch * 0.01);
+      document.getElementById("svg-p3").textContent = "+" + fmtUsd(batch * 0.001);
+      document.getElementById("svg-p4").textContent = "+" + fmtUsd(batch * 0.939);
+    }
+
+    function renderCalc() {
+      const raw = Number(document.getElementById("contrib-input").value) || 0;
+      const contrib = Math.max(0, Math.min(raw, CAP));
+      const share = contrib / CAP;
+      const dailyPool = activeVol * RATE;
+      const annualPool = dailyPool * 365;
+      const userAnnual = annualPool * share;
+
+      document.getElementById("out-share").textContent = (share * 100).toFixed(3) + "% of $1M pool";
+      document.getElementById("out-pool").textContent = fmtUsd(dailyPool) + " / day — " + fmtUsd(annualPool) + " / year";
+      document.getElementById("out-user").textContent = fmtUsd(userAnnual) + " / year (" + fmtPayback(userAnnual, contrib) + ")";
+
+      const tbody = document.getElementById("scenario-tbody");
+      tbody.innerHTML = SCENARIOS.map(s => {
+        const dp = s.vol * RATE;
+        const ap = dp * 365;
+        const per1k = ap * (1000 / CAP);
+        const cls = s.vol === activeVol ? ' class="highlight"' : '';
+        return `<tr${cls}>
+          <td>${s.label}</td>
+          <td>${s.note}</td>
+          <td class="num">${fmtUsd(dp)}</td>
+          <td class="num">${fmtUsd(ap)}</td>
+          <td class="num">${fmtUsd(per1k)}</td>
+          <td class="num">${fmtPayback(ap, CAP)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll("#batch-buttons .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#batch-buttons .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateBatch(Number(btn.dataset.batch));
+      });
+    });
+
+    document.querySelectorAll("#tier-buttons .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tier-buttons .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeVol = Number(btn.dataset.vol);
+        renderCalc();
+      });
+    });
+
+    document.getElementById("contrib-input").addEventListener("input", renderCalc);
+
+    updateBatch(10000);
+    renderCalc();
+  </script>
+  <script src="./wallet-connect.js?v=20261226audit1"></script>
+  <script src="./i18n.js?v=20261226i18n1"></script>
+  <script src="./tour.js?v=20261226tour3"></script>
+</body>
+</html>

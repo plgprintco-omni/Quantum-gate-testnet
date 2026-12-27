@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Quantum Gate · Mission Control (Live Testnet)</title>
+  <meta name="description" content="Quantum Gate Mission Control: live 8-chain testnet telemetry, 1:1 custody reserve invariant proof, and real-time on-chain transaction ledger.">
+  <link rel="stylesheet" href="./styles.css?v=20261226mob1">
+  <style>
+    .mc-reg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .mc-reg-table th, .mc-reg-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .mc-reg-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary, #94a3b8);
+      font-family: var(--mono, ui-monospace, monospace);
+    }
+    .mc-token-tag {
+      display: inline-block;
+      font-family: var(--mono, ui-monospace, monospace);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .mc-token-tag.hub {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .mc-addr-cell {
+      font-family: var(--mono, ui-monospace, monospace);
+      font-size: 11px;
+      color: #cbd5e1;
+      max-width: 290px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .mc-addr-cell:hover { color: #ffffff; }
+    .mc-status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .mc-status-badge.live { background: rgba(52,211,153,0.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+    .mc-status-badge.faucet { background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .mc-btn-group { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .mc-act-btn {
+      font-family: var(--mono, ui-monospace, monospace);
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
+      padding: 5px 9px; border-radius: 7px; text-decoration: none;
+      background: rgba(148,163,184,0.12); color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,0.25); cursor: pointer;
+    }
+    .mc-act-btn:hover { background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.5); color: #fff; }
+    .mc-act-btn.exp { background: rgba(56,189,248,0.12); color: #7dd3fc; border-color: rgba(56,189,248,0.34); }
+    .mc-act-btn.faucet { background: rgba(245,158,11,0.12); color: #fde68a; border-color: rgba(245,158,11,0.38); }
+    .mc-card-panel {
+      background: rgba(11, 18, 34, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 24px;
+    }
+    .mc-card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .mc-tx-link { color: #38bdf8; text-decoration: none; font-family: var(--mono, ui-monospace, monospace); font-size: 11.5px; }
+    .mc-tx-link:hover { text-decoration: underline; }
+
+    /* Live orbital map */
+    .mc-grid { grid-template-columns: minmax(0, 1fr); }
+    #qg-orbital {
+      position: relative; display: flex; flex: 1 0 auto;
+      height: auto; min-height: 460px; overflow: hidden;
+      background: #040711; isolation: isolate;
+    }
+    #qg-orbital-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; z-index: 0; touch-action: pan-y pinch-zoom;
+      outline: none;
+    }
+    #qg-orbital:focus-within { box-shadow: inset 0 0 0 2px rgba(56,189,248,.65); }
+    #qg-orbital .mc-map-overlay {
+      position: relative; inset: auto; z-index: 2; width: 100%;
+      min-height: 460px; padding: 16px 18px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(4,7,17,.55) 0%, rgba(4,7,17,0) 16%, rgba(4,7,17,0) 80%, rgba(4,7,17,.8) 100%);
+    }
+    #qg-orbital .qg-top { gap: 10px; flex-wrap: wrap; }
+    #qg-orbital .qg-stage { flex: 1 1 auto; min-height: 370px; margin: 8px 0 12px; }
+    #qg-orbital .qg-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .qg-legend { display: flex; flex-wrap: wrap; gap: 14px; font: 11px var(--mono); color: #cbd5e1; }
+    .qg-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .qg-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .qg-hud {
+      z-index: 5; box-sizing: border-box; padding: 12px 14px;
+      border: 1px solid rgba(56,189,248,.45); border-radius: 12px;
+      background: rgba(5,12,27,.96); box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 20px rgba(56,189,248,.12);
+      color: #e2e8f0; font: 12px/1.5 var(--sans); overflow-wrap: anywhere;
+    }
+    .qg-hud[hidden] { display: none !important; }
+    #qg-orbital-tooltip { position: absolute; width: 310px; pointer-events: none; }
+    #qg-orbital-dock { display: none; }
+    .qg-hud-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 14px; font-weight: 800; color: #fff; }
+    .qg-hud-status { font: 700 10px/1.4 var(--mono); letter-spacing: .03em; }
+    .qg-hud-row { display: flex; justify-content: space-between; gap: 12px; }
+    .qg-hud-row > span:first-child { color: #94a3b8; }
+    .qg-hud-row > span:last-child { text-align: right; font-weight: 600; }
+    .qg-hud-note { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(148,163,184,.18); color: #cbd5e1; font-size: 11px; }
+    .qg-access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .qg-access:focus-within {
+      width: auto; height: auto; clip-path: none; white-space: normal;
+      z-index: 6; top: 48px; left: 12px; right: 12px;
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 8px;
+      background: #040711; border-radius: 8px;
+    }
+    @media (max-width: 640px) {
+      #qg-orbital, #qg-orbital .mc-map-overlay { min-height: 340px; }
+      #qg-orbital .mc-map-overlay { padding: 12px 10px; }
+      #qg-orbital .qg-top { align-items: flex-start !important; gap: 6px; }
+      #qg-orbital .rail-badge { font-size: 8px; letter-spacing: .035em; padding: 4px 7px; }
+      #qg-orbital .qg-telemetry { font-size: 8px !important; letter-spacing: .06em !important; padding-top: 4px; margin-left: auto; }
+      #qg-orbital .qg-stage { min-height: 440px; margin: 8px 0; }
+      #qg-orbital .qg-bottom-title { font-size: 16px !important; line-height: 1.3; }
+      #qg-orbital-tooltip { display: none !important; }
+      #qg-orbital-dock:not([hidden]) {
+        display: block; position: relative; pointer-events: auto;
+        margin: 4px 0 12px; font-size: 12px;
+      }
+      #qg-orbital .qg-legend { display: none; }
+    }
+    @media (max-width: 350px) {
+      #qg-orbital .qg-telemetry { margin-left: 0; }
+    }
+
+    /* Mission Control token selector */
+    .mc-token-bar {
+      display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px 16px; align-items: center;
+      margin: 0 0 18px; padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(11,18,34,.92), rgba(7,12,24,.92));
+      border: 1px solid rgba(148,163,184,.16); border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(56,189,248,.04), 0 12px 30px rgba(0,0,0,.25);
+    }
+    .mc-token-bar-label {
+      font-family: var(--mono, ui-monospace, monospace); font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: #94a3b8; white-space: nowrap;
+    }
+    .mc-token-pick { position: relative; min-width: 0; }
+    .mc-token-trigger {
+      width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+      padding: 7px 12px 7px 8px; border-radius: 12px; cursor: pointer;
+      background: rgba(4,7,17,.75); border: 1px solid rgba(56,189,248,.28); color: #f8fafc;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .mc-token-trigger:hover, .mc-token-trigger[aria-expanded="true"] { border-color: rgba(56,189,248,.7); box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+    .mc-token-trigger:focus-visible, .mc-token-option:focus-visible, .mc-addr-clear:focus-visible, .mc-chain-toggle button:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .mc-token-trigger img, .mc-token-option img, .mc-token-summary img {
+      width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: 0 0 auto;
+      background: #0b1222; border: 1px solid rgba(148,163,184,.35);
+    }
+    .mc-token-trigger img.ring-xmemes, .mc-token-option img.ring-xmemes, .mc-token-summary img.ring-xmemes { border-color: #09FE02; }
+    .mc-token-trigger img.ring-bp, .mc-token-option img.ring-bp, .mc-token-summary img.ring-bp { border-color: rgba(251,191,36,.8); }
+    .mc-token-fallback[hidden], .mc-token-trigger img[hidden], .mc-token-summary img[hidden] { display: none !important; }
+    .mc-token-fallback {
+      width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      font: 800 11px var(--mono, ui-monospace, monospace); color: #e0f2fe;
+      background: radial-gradient(circle at 35% 30%, #1e3a5f, #0b1222); border: 1px solid rgba(56,189,248,.45);
+    }
+    .mc-token-trigger-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
+    .mc-token-trigger-name { font-size: 14px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mc-token-trigger-sub { font: 500 11px var(--mono, ui-monospace, monospace); color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mc-token-caret { color: #7dd3fc; font-size: 12px; transition: transform .15s; }
+    .mc-token-trigger[aria-expanded="true"] .mc-token-caret { transform: rotate(180deg); }
+    .mc-token-menu {
+      position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; min-width: 280px;
+      max-height: 380px; overflow-y: auto; padding: 6px;
+      background: rgba(5,10,22,.98); border: 1px solid rgba(56,189,248,.35); border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 24px rgba(56,189,248,.10);
+    }
+    .mc-token-menu[hidden] { display: none !important; }
+    .mc-token-option {
+      width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 10px;
+      background: transparent; border: 1px solid transparent; color: #e2e8f0; cursor: pointer; text-align: left;
+    }
+    .mc-token-option:hover { background: rgba(56,189,248,.10); }
+    .mc-token-option[aria-selected="true"] { background: rgba(56,189,248,.14); border-color: rgba(56,189,248,.4); }
+    .mc-token-option img { width: 26px; height: 26px; }
+    .mc-token-option .opt-name { font-size: 13px; font-weight: 800; color: #f8fafc; }
+    .mc-token-option .opt-sub { margin-left: auto; font: 500 10.5px var(--mono, ui-monospace, monospace); color: #94a3b8; white-space: nowrap; }
+    .mc-addr-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; position: relative; }
+    .mc-addr-input {
+      flex: 1 1 auto; min-width: 0; padding: 10px 12px; border-radius: 12px;
+      background: rgba(4,7,17,.75); border: 1px solid rgba(148,163,184,.25); color: #f8fafc;
+      font: 500 12.5px var(--mono, ui-monospace, monospace);
+    }
+    .mc-addr-input::placeholder { color: #64748b; }
+    .mc-addr-input:focus { outline: none; border-color: rgba(56,189,248,.7); box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+    .mc-addr-input.invalid { border-color: rgba(248,113,113,.7); }
+    .mc-addr-clear {
+      flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+      background: rgba(148,163,184,.10); border: 1px solid rgba(148,163,184,.25); color: #cbd5e1; font-size: 16px; line-height: 1;
+    }
+    .mc-addr-clear:hover { background: rgba(56,189,248,.18); color: #fff; }
+    .mc-addr-clear[hidden] { display: none !important; }
+    .mc-token-summary {
+      grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+      padding-top: 10px; border-top: 1px solid rgba(148,163,184,.12); font-size: 12px; color: #cbd5e1;
+    }
+    .mc-token-summary img, .mc-token-summary .mc-token-fallback { width: 22px; height: 22px; font-size: 9px; }
+    .mc-token-summary .sum-name { font-weight: 800; color: #fff; font-size: 13px; }
+    .mc-token-summary .sum-rail { font: 600 11.5px var(--mono, ui-monospace, monospace); color: #7dd3fc; }
+    .mc-token-summary .sum-addr {
+      font: 500 11.5px var(--mono, ui-monospace, monospace); color: #cbd5e1; cursor: pointer;
+      padding: 2px 7px; border-radius: 6px; background: rgba(148,163,184,.08); border: 1px solid rgba(148,163,184,.18);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mc-token-summary .sum-addr:hover { color: #fff; }
+    .mc-view-tag {
+      margin-left: auto; font: 800 10px var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .mc-view-tag.live { background: rgba(52,211,153,.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+    .mc-view-tag.pending { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.38); }
+    .mc-addr-note { grid-column: 1 / -1; font-size: 12px; color: #fca5a5; }
+    .mc-addr-note[hidden], .mc-chain-toggle[hidden] { display: none !important; }
+    .mc-chain-toggle { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; }
+    .mc-chain-toggle button {
+      font: 700 11px var(--mono, ui-monospace, monospace); padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      background: rgba(148,163,184,.10); border: 1px solid rgba(148,163,184,.28); color: #e2e8f0;
+    }
+    .mc-chain-toggle button[aria-pressed="true"] { background: rgba(56,189,248,.2); border-color: rgba(56,189,248,.6); color: #fff; }
+    /* Hub token logo: inline beside the hub caption, never on the planet artwork */
+    #qg-orbital .qg-hub-token {
+      position: absolute; left: 0; top: 0; z-index: 3;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 24px; padding: 0 9px 0 3px; box-sizing: border-box;
+      border-radius: 999px; pointer-events: none; white-space: nowrap;
+      background: rgba(5, 12, 27, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22), 0 2px 8px rgba(0, 0, 0, 0.45);
+      font: 800 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.06em; color: #f8fafc;
+    }
+    #qg-orbital .qg-hub-token[hidden] { display: none !important; }
+    #qg-orbital.mc-map-visual .qg-hub-token img,
+    #qg-orbital .qg-hub-token .qg-hub-token-fallback {
+      display: block; flex: 0 0 auto;
+      width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px;
+      aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%;
+      box-sizing: border-box; border: 1px solid rgba(226, 232, 240, 0.55);
+      background: #0b1222;
+    }
+    #qg-orbital .qg-hub-token img[hidden] { display: none !important; }
+    #qg-orbital .qg-hub-token img.ring-xmemes { border-color: #09FE02; }
+    #qg-orbital .qg-hub-token img.ring-bp { border-color: rgba(251, 191, 36, 0.85); }
+    #qg-orbital .qg-hub-token .qg-hub-token-fallback {
+      display: inline-flex; align-items: center; justify-content: center;
+      font: 800 9px/1 var(--mono, ui-monospace, monospace); color: #e0f2fe;
+      background: radial-gradient(circle at 35% 30%, #1e3a5f, #0b1222); border-color: rgba(56, 189, 248, 0.6);
+    }
+    #qg-orbital .qg-hub-token .qg-hub-token-fallback[hidden] { display: none !important; }
+    #qg-orbital .qg-hub-token.ring-xmemes { border-color: rgba(9, 254, 2, 0.55); }
+    #qg-orbital .qg-hub-token.ring-bp { border-color: rgba(251, 191, 36, 0.55); }
+    @media (max-width: 640px) {
+      #qg-orbital .qg-hub-token { height: 22px; gap: 5px; padding: 0 8px 0 2px; font-size: 10px; }
+      #qg-orbital.mc-map-visual .qg-hub-token img,
+      #qg-orbital .qg-hub-token .qg-hub-token-fallback { width: 16px !important; height: 16px !important; min-width: 16px; min-height: 16px; }
+    }
+
+    /* Token logos everywhere on Mission Control: perfect 1:1 circles, never squished */
+    .mc-token-trigger img, .mc-token-option img, .mc-token-summary img,
+    .mc-token-fallback, .mc-reg-token img {
+      aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%;
+      flex: 0 0 auto; flex-shrink: 0; box-sizing: border-box;
+    }
+    .mc-token-trigger img, .mc-token-fallback { width: 30px; height: 30px; min-width: 30px; min-height: 30px; }
+    .mc-token-option img { width: 26px; height: 26px; min-width: 26px; min-height: 26px; }
+    .mc-token-summary img, .mc-token-summary .mc-token-fallback { width: 22px; height: 22px; min-width: 22px; min-height: 22px; }
+    .mc-reg-token { display: inline-flex; align-items: center; gap: 7px; }
+    .mc-reg-token img {
+      display: block; width: 20px; height: 20px; min-width: 20px; min-height: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.4); background: #0b1222;
+    }
+    .mc-reg-token img.ring-xmemes { border-color: #09FE02; }
+    .mc-reg-token img.ring-bp { border-color: rgba(251, 191, 36, 0.8); }
+    @media (max-width: 860px) {
+      .mc-token-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+      .mc-token-bar-label { margin-bottom: -2px; }
+      .mc-view-tag { margin-left: 0; }
+      .mc-token-menu { max-height: 320px; }
+    }
+  </style>
+  <link rel="canonical" href="https://quantumgate.bcdex.app/network.html">
+  <meta property="og:url" content="https://quantumgate.bcdex.app/network.html">
+  <meta property="og:site_name" content="Quantum Gate">
+  <link rel="stylesheet" href="./wallet-connect.css?v=20261226mob1">
+<link rel="stylesheet" href="./tour.css?v=20261226mob1">
+  <link rel="stylesheet" href="./i18n.css?v=20261226mob1">
+  <link rel="stylesheet" href="./mobile.css?v=20261226mob2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.6"/>
+          <ellipse cx="12" cy="12" rx="10.8" ry="4.2" transform="rotate(-24 12 12)" stroke="#f59e0b" stroke-width="1.3"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.3">QG</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">QUANTUM GATE</span>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./index.html#quantum-gate">Quantum Gate</a>
+      <a href="./index.html#planets">Planets</a>
+      <a href="./index.html#leap-console">Quantum Leap</a>
+      <a href="./index.html#launchpad">Launchpad</a>
+      <a href="./network.html" class="active">Mission Control</a>
+      <a href="./index.html#crew">Crew &amp; Partners</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="status-pill" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;"><span class="pulse-dot green"></span>LIVE TESTNET</span>
+      <a class="nav-cta" href="./index.html">← Quantum Gate</a>
+    </div>
+  </header>
+
+  <main class="mc-main">
+    <div class="container">
+      <div class="mc-header">
+        <div>
+          <span class="eyebrow">Quantum Gate Mission Control · Live Testnet Sandbox</span>
+          <h1 class="section-title" style="margin-bottom:4px;">Orbital Telemetry &amp; Planetary Gate Registry</h1>
+          <p class="section-desc">
+            Real-time on-chain telemetry queried directly from public testnet RPCs. Fixed-Supply Lock-and-Release Vaults (Zero Burn · Zero Remint) with live 1:1 XRPL custody reserve proof and anti-replay ledger.
+          </p>
+        </div>
+        <div class="selector-legend">
+          <span class="legend-chip" id="mc-chip-live"><span class="pulse-dot green"></span>Syncing live rails…</span>
+          <span class="legend-chip" id="mc-chip-proof"><span class="pulse-dot green"></span>1:1 Reserve Proof</span>
+          <button type="button" class="mc-act-btn exp" id="mc-refresh-btn">↻ Refresh Live RPC</button>
+        </div>
+      </div>
+
+
+      <!-- Token selector + address paste -->
+      <section class="mc-token-bar" id="mc-token-bar" aria-label="Mission Control token selector">
+        <span class="mc-token-bar-label" id="mc-token-pick-label">Token</span>
+        <div class="mc-token-pick" id="mc-token-pick">
+          <button type="button" class="mc-token-trigger" id="mc-token-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mc-token-pick-label mc-token-trigger-name">
+            <img id="mc-token-trigger-logo" class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="30" height="30" alt="" decoding="async">
+            <span class="mc-token-trigger-text">
+              <span class="mc-token-trigger-name" id="mc-token-trigger-name">FUZZY</span>
+              <span class="mc-token-trigger-sub" id="mc-token-trigger-sub">XRPL Hub → BFUZZY on 7 spokes</span>
+            </span>
+            <span class="mc-token-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="mc-token-menu" id="mc-token-menu" role="listbox" aria-label="Listed tokens" hidden></div>
+        </div>
+        <div class="mc-addr-wrap">
+          <input type="text" class="mc-addr-input" id="mc-addr-input" placeholder="Paste token / contract address" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Paste token or contract address" aria-describedby="mc-addr-note">
+          <button type="button" class="mc-addr-clear" id="mc-addr-clear" aria-label="Clear address" title="Clear" hidden>✕</button>
+        </div>
+        <div class="mc-chain-toggle" id="mc-chain-toggle" role="group" aria-label="Choose native hub chain" hidden></div>
+        <div class="mc-addr-note" id="mc-addr-note" role="status" aria-live="polite" hidden></div>
+        <div class="mc-token-summary" id="mc-token-summary">
+          <img id="mc-sum-logo" class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="22" height="22" alt="" decoding="async">
+          <span class="sum-name" id="mc-sum-name">FUZZY</span>
+          <span class="sum-rail" id="mc-sum-rail">XRPL Hub · FUZZY → BFUZZY · Zero-Burn Lock-and-Release Vault</span>
+          <span class="sum-addr" id="mc-sum-addr" title="Click to copy" role="button" tabindex="0">rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62</span>
+          <span class="mc-view-tag live" id="mc-view-tag">Live deployed testnet rail</span>
+        </div>
+      </section>
+
+      <!-- Live Honest KPI Strip -->
+      <section class="mc-kpi-grid" aria-label="Network Telemetry Summary">
+        <div class="kpi-card">
+          <div class="kpi-label"><span id="kpi-rails-label">Live Testnet Rails</span><span class="pulse-dot green"></span></div>
+          <div class="kpi-value green" id="kpi-rails">— / 8 Live</div>
+          <div class="kpi-note" id="kpi-rails-note">Honest live status — chains needing free testnet gas are flagged below.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span id="kpi-vault-label">XRPL Custody Vault</span><span class="pulse-dot green"></span></div>
+          <div class="kpi-value cyan" id="kpi-vault">— FUZZY</div>
+          <div class="kpi-note" id="kpi-vault-note">Real on-chain XRPL Testnet vault balance backing bridged supply 1:1.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span id="kpi-invariant-label">1:1 Reserve Invariant</span><span class="pulse-dot green"></span></div>
+          <div class="kpi-value green" id="kpi-invariant">Verifying…</div>
+          <div class="kpi-note" id="kpi-invariant-note">XRPL Custody Vault ≥ Total Bridged BFUZZY across all 7 spoke worlds.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span id="kpi-fees-label">Bridge Fee Vault (0.50%)</span><span class="pulse-dot"></span></div>
+          <div class="kpi-value amber" id="kpi-fees">— FUZZY</div>
+          <div class="kpi-note" id="kpi-fees-note">Collected on spoke → XRPL return legs · Anti-replay ledger active.</div>
+        </div>
+      </section>
+
+      <!-- Main Mission Control Split -->
+      <section class="mc-grid">
+        <div class="mc-map-card">
+          <div class="mc-map-visual" id="qg-orbital">
+            <canvas id="qg-orbital-canvas" role="img" aria-label="Live orbital map of the XRPL Testnet hub and seven spoke worlds, showing zero-burn lock-and-release routes"></canvas>
+            <div class="qg-hub-token" id="qg-hub-token" aria-hidden="true"><img src="/assets/tokens/fuzzy.png" width="18" height="18" alt="" decoding="async"><span class="qg-hub-token-fallback" hidden>C</span><span class="qg-hub-token-sym">FUZZY</span></div>
+            <div class="qg-access" id="qg-orbital-access" aria-label="Inspect orbital worlds"></div>
+            <div class="mc-map-overlay">
+              <div class="qg-top" style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="rail-badge" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;"><span class="pulse-dot green"></span>LIVE TESTNET RELAY ENGINE ACTIVE</span>
+                <span class="qg-telemetry" style="font-family:var(--mono);font-size:10px;color:var(--text-secondary);letter-spacing:0.12em;">ORBITAL TELEMETRY</span>
+              </div>
+              <div class="qg-stage" id="qg-orbital-stage" aria-hidden="true"></div>
+              <div class="qg-hud" id="qg-orbital-dock" role="status" aria-live="polite" hidden></div>
+              <div class="qg-bottom">
+                <div>
+                  <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--cyan);">Jump Coordinates Topology</div>
+                  <div class="qg-bottom-title" id="qg-bottom-title" style="font-size:18px;font-weight:800;color:#ffffff;margin-top:2px;">8-World Hub &amp; Spoke Custody Matrix</div>
+                </div>
+                <div class="qg-legend" aria-label="Illustrative transfer flow">
+                  <span><i style="background:#38bdf8"></i><b id="qg-legend-out" style="font-weight:inherit;">XRPL → Spoke</b></span>
+                  <span><i style="background:#34d399"></i>Return to Vault</span>
+                  <span><i style="background:#fbbf24"></i>Highlighted Route</span>
+                  <span><i style="background:#a78bfa"></i>ZK Pending</span>
+                </div>
+              </div>
+            </div>
+            <div class="qg-hud" id="qg-orbital-tooltip" role="tooltip" hidden></div>
+          </div>
+          <div class="mc-standby-grid">
+            <div class="standby-cell">
+              <div class="standby-k" id="mc-standby-k1">Test User XRPL</div>
+              <div class="standby-v" id="mc-user-bal" style="color:#38bdf8;">—</div>
+            </div>
+            <div class="standby-cell">
+              <div class="standby-k" id="mc-standby-k2">Total Bridged</div>
+              <div class="standby-v" id="mc-total-bridged" style="color:#6ee7b7;">—</div>
+            </div>
+            <div class="standby-cell">
+              <div class="standby-k" id="mc-standby-k3">Anti-Replay Txs</div>
+              <div class="standby-v" id="mc-replay-cnt" style="color:#fbbf24;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mc-card-panel" style="margin-top:0;">
+          <div class="mc-card-head">
+            <div>
+              <span class="eyebrow" style="margin-bottom:4px;">Live Testnet Registry</span>
+              <h2 style="margin:0;font-size:18px;" id="mc-registry-title">Verified Planetary Gate Public Addresses (Testnet)</h2>
+            </div>
+            <span style="font-size:11px;color:#94a3b8;" id="mc-sync-time">Syncing…</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="mc-reg-table">
+              <thead>
+                <tr>
+                  <th>World</th>
+                  <th>Token</th>
+                  <th>Spoke Vault / Circulating</th>
+                  <th>Status</th>
+                  <th>Testnet Public Address</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mc-registry-tbody">
+                <tr><td colspan="6" style="color:#94a3b8;">Querying live testnet RPCs…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live On-Chain Transaction Ledger -->
+      <section class="mc-card-panel">
+        <div class="mc-card-head">
+          <div>
+            <span class="eyebrow" style="margin-bottom:4px;">Verified Settlement Feed</span>
+            <h2 style="margin:0;font-size:19px;" id="mc-ledger-title">Live On-Chain Testnet Transaction Ledger</h2>
+          </div>
+          <a class="mc-act-btn exp" href="./index.html#leap-console">Run New Live Testnet Leap →</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="mc-reg-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Route</th>
+                <th>Amount</th>
+                <th>Bridge Fee (0.50%)</th>
+                <th>Lock / Return to Vault</th>
+                <th>Vault Release / Unlock</th>
+                <th>1:1 Proof</th>
+              </tr>
+            </thead>
+            <tbody id="mc-tx-tbody">
+              <tr><td colspan="7" style="color:#94a3b8;">Loading live ledger…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var CHAINS = {
+    xrpl: 'XRPL', solana: 'Solana', xahau: 'Xahau', stellar: 'Stellar',
+    base_sepolia: 'Base', bnb_testnet: 'BNB', hedera_testnet: 'Hedera', midnight_testnet: 'Midnight'
+  };
+  var CHAIN_LOGO = {
+    xrpl: '/assets/tokens/xrp.png', solana: '/assets/tokens/sol.png', xahau: '/assets/tokens/xah.png', stellar: '/assets/tokens/xlm.png',
+    base_sepolia: '/assets/tokens/eth.png', bnb_testnet: '/assets/tokens/bnb.png', hedera_testnet: '/assets/tokens/hbar.png', midnight_testnet: '/assets/tokens/night.png'
+  };
+  // Same 13 listed tokens and issuers as the Quantum Gate Select Token picker (XRPL_TOKENS).
+  var TOKENS = [
+    { id: 'FUZZY',     name: 'FUZZY',          bridged: 'BFUZZY',     hub: 'xrpl',   address: 'rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62', logo: '/assets/tokens/fuzzy.png' },
+    { id: 'XMEMES',    name: 'XMEMES',          bridged: 'BXMEMES',    hub: 'xrpl',   address: 'r4UPddYeGeZgDhSGPkooURsQtmGda4oYQW', logo: '/assets/tokens/xmemes.jpg' },
+    { id: 'BP',        name: 'Barking Puppy',   bridged: 'BBP',        hub: 'solana', address: '3B1ijcocM5EDga6XxQ7JLW7weocQPWWjuhBYG8Vepump', logo: '/assets/tokens/bp.png' },
+    { id: 'SEAL',      name: 'SEAL',            bridged: 'BSEAL',      hub: 'xrpl',   address: 'r4pXXQzJ8soYSX4QKeeW4BzRQS1PCtVYLJ', logo: '/assets/tokens/seal.png' },
+    { id: 'DROP',      name: 'DROP',            bridged: 'BDROP',      hub: 'xrpl',   address: 'rszenFJoDdiGjyezQc8pME9KWDQH43Tswh', logo: '/assets/tokens/drop.png' },
+    { id: 'FARM',      name: 'FARM',            bridged: 'BFARM',      hub: 'xrpl',   address: 'rPrAEfVATUNDTJm9CUa8tYeD7oJrVdEGhU', logo: '/assets/tokens/farm.png' },
+    { id: 'ARMY',      name: 'ARMY',            bridged: 'BARMY',      hub: 'xrpl',   address: 'rGG3wQ4kUzd7Jnmk1n5NWPZjjut62kCBfC', logo: '/assets/tokens/army.png' },
+    { id: 'PROFIT',    name: 'PROFIT',          bridged: 'BPROFIT',    hub: 'xrpl',   address: 'rJwLNwaBUh9a7ajk9FeeLAuA791wVe3oyg', logo: '/assets/tokens/profit.png' },
+    { id: 'LHT',       name: 'LHT',             bridged: 'BLHT',       hub: 'xrpl',   address: 'rHashLabsu2H6hXDSunL8AcVDmTyE17Z35', logo: '/assets/tokens/lht.png' },
+    { id: 'BEARCHAMP', name: 'BEARCHAMP',       bridged: 'BBEARCHAMP', hub: 'xrpl',   address: 'rhYhn7s6z4HAfuJm7ehuSE7wxepRoUPwpi', logo: '/assets/tokens/bearchamp.png' },
+    { id: 'PHOENIX',   name: 'PHOENIX',         bridged: 'BPHOENIX',   hub: 'xrpl',   address: 'rDFXbW2ZZCG5WgPtqwNiA2xZokLMm9ivmN', logo: '/assets/tokens/phoenix.png' },
+    { id: 'DEEPTIDE',  name: 'DEEPTIDE',        bridged: 'BDEEPTIDE',  hub: 'xrpl',   address: 'rnHDzEH4xyW6u4LbXqDoX1uk36v5ovhbFi', logo: '/assets/tokens/deeptide.png' },
+    { id: 'XMEN',      name: 'XMEN',            bridged: 'BXMEN',      hub: 'xrpl',   address: 'rMFL2KuFPMuiujdbVGbMzNNjj5QKyd6dZf', logo: '/assets/tokens/xmen.png' }
+  ];
+  var BY_ID = {};
+  TOKENS.forEach(function (t) { BY_ID[t.id] = t; });
+
+  function shortAddr(a) { return a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : a; }
+  function listed(t) {
+    return { kind: 'listed', id: t.id, name: t.name, symbol: t.id, bridged: t.bridged, hub: t.hub, address: t.address,
+      logo: t.logo, liveRail: t.id === 'FUZZY' };
+  }
+  function custom(address, hub) {
+    return { kind: 'custom', id: 'CUSTOM', name: 'Custom token ' + shortAddr(address), symbol: 'CUSTOM', bridged: 'B-TOKEN',
+      hub: hub, address: address, logo: null, liveRail: false };
+  }
+
+  var B58 = '[1-9A-HJ-NP-Za-km-z]';
+  function detect(raw) {
+    var a = String(raw || '').trim();
+    if (!a) return { empty: true };
+    for (var i = 0; i < TOKENS.length; i++) {
+      if (TOKENS[i].address === a) return { token: TOKENS[i] };
+    }
+    var lower = a.toLowerCase();
+    for (var j = 0; j < TOKENS.length; j++) {
+      if (TOKENS[j].address.toLowerCase() === lower && /^0x/i.test(a)) return { token: TOKENS[j] };
+    }
+    if (/^mn_addr[a-z0-9_]{10,}$/i.test(a)) return { chains: ['midnight_testnet'], address: a };
+    if (/^0\.0\.\d{1,12}$/.test(a)) return { chains: ['hedera_testnet'], address: a };
+    if (/^0x[0-9a-fA-F]{40}$/.test(a)) return { chains: ['base_sepolia', 'bnb_testnet', 'hedera_testnet'], address: a };
+    if (/^G[A-Z2-7]{55}$/.test(a)) return { chains: ['stellar'], address: a };
+    if (new RegExp('^r' + B58 + '{24,34}$').test(a)) return { chains: ['xrpl', 'xahau'], address: a };
+    if (new RegExp('^' + B58 + '{32,44}$').test(a)) return { chains: ['solana'], address: a };
+    return { invalid: true };
+  }
+
+  var view = listed(BY_ID.FUZZY);
+  var pendingCustom = null;
+  window.qgMissionView = function () { return view; };
+
+  var trigger = document.getElementById('mc-token-trigger');
+  var menu = document.getElementById('mc-token-menu');
+  var input = document.getElementById('mc-addr-input');
+  var clearBtn = document.getElementById('mc-addr-clear');
+  var note = document.getElementById('mc-addr-note');
+  var toggle = document.getElementById('mc-chain-toggle');
+  if (!trigger || !menu || !input) return;
+
+  function ringClass(id) { return id === 'XMEMES' ? ' ring-xmemes' : id === 'BP' ? ' ring-bp' : ''; }
+  function setLogo(img, v) {
+    if (v.logo) {
+      img.src = v.logo;
+      img.hidden = false;
+      img.className = 'qg-token-logo' + ringClass(v.id);
+    } else {
+      img.hidden = true;
+    }
+  }
+  function hubText(v) {
+    return CHAINS[v.hub] + ' Hub → ' + v.bridged + ' on 7 spokes';
+  }
+
+  TOKENS.forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mc-token-option';
+    b.setAttribute('role', 'option');
+    b.setAttribute('data-token', t.id);
+    var img = document.createElement('img');
+    img.className = 'qg-token-logo' + ringClass(t.id);
+    img.src = t.logo; img.alt = ''; img.width = 26; img.height = 26; img.decoding = 'async';
+    var n = document.createElement('span');
+    n.className = 'opt-name';
+    n.textContent = t.id === 'BP' ? 'BP · Barking Puppy' : t.id;
+    var s = document.createElement('span');
+    s.className = 'opt-sub';
+    s.textContent = CHAINS[t.hub] + ' → ' + t.bridged;
+    b.appendChild(img); b.appendChild(n); b.appendChild(s);
+    b.addEventListener('click', function () {
+      select(listed(t), true);
+      closeMenu();
+      trigger.focus();
+    });
+    menu.appendChild(b);
+  });
+
+  function openMenu() { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
+  function closeMenu() { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
+  trigger.addEventListener('click', function () { menu.hidden ? openMenu() : closeMenu(); });
+  trigger.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMenu(); var f = menu.querySelector('[aria-selected="true"]') || menu.firstChild; if (f) f.focus(); }
+  });
+  menu.addEventListener('keydown', function (e) {
+    var opts = Array.prototype.slice.call(menu.children);
+    var i = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); opts[Math.min(opts.length - 1, i + 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) trigger.focus(); else opts[i - 1].focus(); }
+    else if (e.key === 'Escape') { closeMenu(); trigger.focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); trigger.focus(); } });
+
+  function showNote(msg) {
+    note.textContent = msg || '';
+    note.hidden = !msg;
+    input.classList.toggle('invalid', !!msg);
+  }
+  function showToggle(chains, address, active) {
+    toggle.replaceChildren();
+    if (!chains || chains.length < 2) { toggle.hidden = true; return; }
+    var label = document.createElement('span');
+    label.textContent = 'This address format is used on more than one chain. Native hub world:';
+    toggle.appendChild(label);
+    chains.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = CHAINS[c];
+      b.setAttribute('data-chain', c);
+      b.setAttribute('aria-pressed', c === active ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        select(custom(address, c), true);
+        showToggle(chains, address, c);
+      });
+      toggle.appendChild(b);
+    });
+    toggle.hidden = false;
+  }
+
+  function renderBar() {
+    var v = view;
+    var logo = document.getElementById('mc-token-trigger-logo');
+    setLogo(logo, v);
+    var fb = document.getElementById('mc-token-trigger-fallback');
+    if (!v.logo) {
+      if (!fb) {
+        fb = document.createElement('span');
+        fb.id = 'mc-token-trigger-fallback';
+        fb.className = 'mc-token-fallback';
+        fb.setAttribute('aria-hidden', 'true');
+        logo.parentNode.insertBefore(fb, logo);
+      }
+      fb.textContent = 'C';
+      fb.hidden = false;
+    } else if (fb) fb.hidden = true;
+    document.getElementById('mc-token-trigger-name').textContent = v.kind === 'custom' ? 'CUSTOM · ' + shortAddr(v.address) : (v.id === 'BP' ? 'BP · Barking Puppy' : v.id);
+    document.getElementById('mc-token-trigger-sub').textContent = hubText(v);
+    Array.prototype.forEach.call(menu.children, function (b) {
+      b.setAttribute('aria-selected', v.kind === 'listed' && b.getAttribute('data-token') === v.id ? 'true' : 'false');
+    });
+    var sl = document.getElementById('mc-sum-logo');
+    setLogo(sl, v);
+    var sfb = document.getElementById('mc-sum-fallback');
+    if (!v.logo) {
+      if (!sfb) {
+        sfb = document.createElement('span');
+        sfb.id = 'mc-sum-fallback';
+        sfb.className = 'mc-token-fallback';
+        sfb.setAttribute('aria-hidden', 'true');
+        sl.parentNode.insertBefore(sfb, sl);
+      }
+      sfb.textContent = 'C';
+      sfb.hidden = false;
+    } else if (sfb) sfb.hidden = true;
+    document.getElementById('mc-sum-name').textContent = v.name;
+    document.getElementById('mc-sum-rail').textContent = CHAINS[v.hub] + ' Hub · ' + v.symbol + ' → ' + v.bridged + ' · Zero-Burn Lock-and-Release Vault';
+    var addr = document.getElementById('mc-sum-addr');
+    addr.textContent = v.address;
+    addr.setAttribute('data-copy', v.address);
+    var tag = document.getElementById('mc-view-tag');
+    if (v.liveRail) { tag.textContent = 'Live deployed testnet rail'; tag.className = 'mc-view-tag live'; }
+    else { tag.textContent = (v.kind === 'custom' ? 'Custom token' : 'Listed token') + ' · Awaiting dedicated testnet vault'; tag.className = 'mc-view-tag pending'; }
+    clearBtn.hidden = !input.value;
+  }
+
+  function updateUrl() {
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.delete('token');
+      u.searchParams.delete('address');
+      u.searchParams.delete('hub');
+      if (view.kind === 'custom') {
+        u.searchParams.set('address', view.address);
+        u.searchParams.set('hub', view.hub);
+      } else if (view.id !== 'FUZZY') {
+        u.searchParams.set('token', view.id);
+      }
+      window.history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (_) {}
+  }
+
+  function select(v, pushUrl) {
+    view = v;
+    renderBar();
+    if (pushUrl) updateUrl();
+    document.dispatchEvent(new CustomEvent('qg:mission-token', { detail: v }));
+  }
+
+  function applyAddress(raw, preferredHub) {
+    var d = detect(raw);
+    if (d.empty) { showNote(''); showToggle(null); return; }
+    if (d.token) {
+      showNote('');
+      showToggle(null);
+      select(listed(d.token), true);
+      return;
+    }
+    if (d.invalid) {
+      showToggle(null);
+      showNote('That does not look like a token or contract address. Paste an XRPL or Xahau r… issuer, a Solana mint, an EVM 0x… contract, a Stellar G… issuer, a Hedera 0.0.x id, or a Midnight mn_addr… address.');
+      return;
+    }
+    showNote('');
+    var hub = preferredHub && d.chains.indexOf(preferredHub) >= 0 ? preferredHub : d.chains[0];
+    select(custom(d.address, hub), true);
+    showToggle(d.chains, d.address, hub);
+  }
+
+  var debounce = 0;
+  input.addEventListener('input', function () {
+    clearBtn.hidden = !input.value;
+    clearTimeout(debounce);
+    debounce = setTimeout(function () { applyAddress(input.value); }, 180);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(debounce); applyAddress(input.value); }
+  });
+  input.addEventListener('paste', function () {
+    setTimeout(function () { clearTimeout(debounce); applyAddress(input.value); }, 0);
+  });
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    showNote('');
+    showToggle(null);
+    clearBtn.hidden = true;
+    select(listed(BY_ID.FUZZY), true);
+    input.focus();
+  });
+
+  function copyAddr() {
+    var a = document.getElementById('mc-sum-addr');
+    var text = view.address;
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(function () {
+      a.textContent = 'COPIED ✓';
+      setTimeout(function () { a.textContent = text; }, 1400);
+    }).catch(function () {});
+  }
+  var sumAddr = document.getElementById('mc-sum-addr');
+  sumAddr.addEventListener('click', copyAddr);
+  sumAddr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyAddr(); } });
+
+  // Initial state: ?token= / ?address= ; otherwise FUZZY.
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var qt = (q.get('token') || '').trim().toUpperCase();
+    var qa = (q.get('address') || '').trim();
+    if (qa) {
+      input.value = qa;
+      applyAddress(qa, (q.get('hub') || '').trim());
+    } else if (qt && BY_ID[qt]) {
+      select(listed(BY_ID[qt]), false);
+    } else if (qt && BY_ID[qt.replace(/^B/, '')] && qt !== 'BEARCHAMP') {
+      select(listed(BY_ID[qt.replace(/^B/, '')]), false);
+    } else {
+      renderBar();
+    }
+  } catch (_) { renderBar(); }
+})();
+</script>
+<script>
+(function () {
+  const banner = document.getElementById('qg-orbital');
+  const canvas = document.getElementById('qg-orbital-canvas');
+  if (!banner || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const stage = document.getElementById('qg-orbital-stage');
+  const tooltip = document.getElementById('qg-orbital-tooltip');
+  const dock = document.getElementById('qg-orbital-dock');
+  const access = document.getElementById('qg-orbital-access');
+  const mobileQuery = window.matchMedia('(max-width: 640px)');
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const TAU = Math.PI * 2;
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+  const worlds = [
+    { id:'xrpl', name:'XRPL Testnet', asset:'xrpl', color:'#38bdf8', dx:.50, dy:'hub', mx:.50, my:.47, mode:'below' },
+    { id:'solana', name:'Solana Devnet', asset:'solana', color:'#38bdf8', dx:.18, dy:'top', mx:.25, my:.055, mode:'below' },
+    { id:'base_sepolia', name:'Base Sepolia', asset:'base', color:'#34d399', dx:.50, dy:'top', mx:.75, my:.055, mode:'below' },
+    { id:'bnb_testnet', name:'BNB Testnet', asset:'bnb', color:'#38bdf8', dx:.82, dy:'top', mx:.75, my:.255, mode:'below' },
+    { id:'stellar', name:'Stellar Testnet', asset:'stellar', color:'#34d399', dx:.90, dy:'middle', mx:.25, my:.735, mode:'below' },
+    { id:'xahau', name:'Xahau Testnet', asset:'xahau', color:'#38bdf8', dx:.10, dy:'middle', mx:.25, my:.255, mode:'below' },
+    { id:'hedera_testnet', name:'Hedera Testnet', asset:'hedera', color:'#34d399', dx:.20, dy:'bottom', mx:.75, my:.735, mode:'below' },
+    { id:'midnight_testnet', name:'Midnight Preview', asset:'midnight', color:'#a78bfa', dx:.80, dy:'bottom', mx:.50, my:.925, mode:'below' }
+  ];
+  let hub = worlds[0];
+  let spokes = worlds.slice(1);
+  const SLOTS = worlds.map(w => ({ dx:w.dx, dy:w.dy, mx:w.mx, my:w.my, slot:w.id }));
+  worlds.forEach(w => { w.slot = w.id; });
+  const CHAIN_SHORT = { xrpl:'XRPL', solana:'Solana', xahau:'Xahau', stellar:'Stellar', base_sepolia:'Base', bnb_testnet:'BNB', hedera_testnet:'Hedera', midnight_testnet:'Midnight' };
+  function view() {
+    return (typeof window.qgMissionView === 'function' && window.qgMissionView()) ||
+      { kind:'listed', id:'FUZZY', name:'FUZZY', symbol:'FUZZY', bridged:'BFUZZY', hub:'xrpl', logo:'/assets/tokens/fuzzy.png', liveRail:true };
+  }
+  let tokenLogo = null, tokenLogoSrc = null;
+  function loadTokenLogo() {
+    const v = view();
+    const src = v.logo || null;
+    if (src === tokenLogoSrc) return;
+    tokenLogoSrc = src;
+    tokenLogo = null;
+    if (!src) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { if (tokenLogoSrc === src) { tokenLogo = img; renderStill(); } };
+    img.src = src;
+  }
+  function applyHub() {
+    const v = view();
+    const hubWorld = worlds.find(w => w.id === v.hub) || worlds[0];
+    const ordered = [hubWorld].concat(worlds.filter(w => w !== hubWorld));
+    ordered.forEach((w, i) => {
+      const s = SLOTS[i];
+      w.dx = s.dx; w.dy = s.dy; w.mx = s.mx; w.my = s.my; w.slot = s.slot;
+    });
+    hub = hubWorld;
+    spokes = ordered.slice(1);
+    loadTokenLogo();
+    const out = document.getElementById('qg-legend-out');
+    if (out) out.textContent = (CHAIN_SHORT[hub.id] || hub.name) + ' → Spoke';
+    const title = document.getElementById('qg-bottom-title');
+    if (title) title.textContent = '8-World Hub & Spoke Custody Matrix · ' + v.symbol + ' / ' + v.bridged;
+    canvas.setAttribute('aria-label', 'Live orbital map of the ' + hub.name + ' hub for ' + v.symbol + ' and seven spoke worlds (' + v.bridged + '), showing zero-burn lock-and-release routes');
+  }
+  let data = null, failed = false;
+  let width = 0, height = 0, dpr = 1, mobile = false;
+  let area = { top:50, bottom:380 };
+  let hovered = null, selected = null;
+  let raf = 0, lastFrame = 0, elapsed = 0, onScreen = true;
+  let seed = 7341;
+  function random() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  const stars = Array.from({length:150}, () => ({
+    x:random(), y:random(), r:.35 + random() * 1.05,
+    phase:random() * TAU, speed:.5 + random() * 1.3
+  }));
+
+  function numeric(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function full(v) {
+    const n = numeric(v);
+    return n === null ? '—' : n.toLocaleString('en-US', {maximumFractionDigits:2});
+  }
+  function compact(v) {
+    const n = numeric(v);
+    if (n === null) return '—';
+    const a = Math.abs(n);
+    if (a >= 1e9) return +(n / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return +(n / 1e6).toFixed(2) + 'M';
+    if (a >= 1e3) return +(n / 1e3).toFixed(1) + 'K';
+    return full(n);
+  }
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function info(w) {
+    const isHub = w === hub;
+    const vw = view();
+    const c = data && Array.isArray(data.chains) ? data.chains.find(ch => ch.id === w.id) : null;
+    const inv = (data && data.invariant) || {};
+    if (!c) {
+      return { live:false, pending:false, status:failed ? 'UNAVAILABLE' : (data ? 'UNAVAILABLE' : 'SYNCING'),
+        color:'#94a3b8', balance:'—', short:'—', backing:'—', zero:'—', c:null };
+    }
+    const live = !failed && c.liveExecutable === true;
+    const pending = !c.liveExecutable && c.funded === true;
+    let status = live ? 'LIVE' : pending ? 'FUNDED / ZK PENDING' : 'NOT LIVE';
+    if (failed) status = 'STALE';
+    const balanceValue = isHub
+      ? (c.tokenBalance ?? inv.xrplVaultFuzzy)
+      : (c.spokeVaultBalance ?? (inv.vaultBalances && inv.vaultBalances[w.id]));
+    const token = isHub ? vw.symbol : vw.bridged;
+    if (!vw.liveRail) {
+      const pendingRail = !c.liveExecutable && c.funded === true;
+      let st = c.liveExecutable === true ? 'LIVE' : pendingRail ? 'FUNDED / ZK PENDING' : 'NOT LIVE';
+      if (failed) st = 'STALE';
+      return {
+        c, live: !failed && c.liveExecutable === true, pending: pendingRail, status: st,
+        backing: 'Awaiting vault',
+        zero: 'Zero-Burn Lock-and-Release Vault design · ' + vw.symbol + ' → ' + vw.bridged + ' · Awaiting dedicated testnet vault',
+        color: failed ? '#94a3b8' : c.liveExecutable === true ? w.color : pendingRail ? '#a78bfa' : '#f59e0b',
+        balance: '0 ' + token,
+        short: '0 ' + token,
+        fee: '—', feeShort: '—',
+        custodyShort: '0 ' + vw.symbol
+      };
+    }
+    let backing = inv.backed1to1 === true ? '1:1 ✓' : inv.backed1to1 === false ? 'CHECK BACKING' : 'UNVERIFIED';
+    if (pending) backing = 'ZK PENDING';
+    else if (!live && !failed) backing = 'UNVERIFIED';
+    if (failed) backing = 'STALE';
+    const zero = failed ? 'Unverified — telemetry unavailable'
+      : inv.zeroBurnVerified === true
+        ? (pending ? 'Zero burn · Compact ZK contract pending' : 'Zero burn · Lock-and-release vault')
+        : inv.zeroBurnVerified === false ? 'Zero-burn verification warning' : 'Zero-burn status unverified';
+    return {
+      c, live, pending, status, backing, zero,
+      color: failed ? '#94a3b8' : live ? w.color : pending ? '#a78bfa' : '#f59e0b',
+      balance: full(balanceValue) + ' ' + token,
+      short: pending ? full(c.nativeBalance) + ' ' + (c.nativeSymbol || '') : compact(balanceValue) + ' ' + token,
+      fee: full(c.feeVaultBalance ?? inv.xrplFeeVaultFuzzy) + ' FUZZY',
+      feeShort: compact(c.feeVaultBalance ?? inv.xrplFeeVaultFuzzy) + ' FUZZY',
+      custodyShort: compact(balanceValue) + ' FUZZY'
+    };
+  }
+
+  worlds.forEach((w, i) => {
+    w.index = i;
+    w.hover = 0;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { w.image = img; renderStill(); };
+    img.src = './assets/planet-' + w.asset + '.png?v=20261226e';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mc-act-btn';
+    button.textContent = w.name;
+    button.addEventListener('focus', () => {
+      selected = w;
+      updateHUD();
+      renderStill();
+    });
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selected = w;
+      updateHUD();
+      renderStill();
+    });
+    access.appendChild(button);
+    w.button = button;
+  });
+
+  function font(size, weight, family) {
+    ctx.font = weight + ' ' + size + 'px ' + (family || SANS);
+  }
+  function measure(str, size, weight, family) {
+    font(size, weight, family);
+    return ctx.measureText(str).width;
+  }
+  function fitSize(str, size, weight, maxWidth, family) {
+    let s = size;
+    while (s > 9 && measure(str, s, weight, family) > maxWidth) s -= .5;
+    return s;
+  }
+
+  function labelLines(w) {
+    const t = info(w);
+    if (w === hub) {
+      return [
+        { text:w.name, size:mobile ? 14 : 16, weight:800, color:'#ffffff' },
+        { text:'Custody Vault: ' + (t.c ? t.custodyShort : '—'), size:mobile ? 11 : 12, weight:600, color:'#7dd3fc' },
+        view().liveRail
+          ? { text:'Fee Vault: ' + (t.c ? t.feeShort : '—'), size:mobile ? 11 : 12, weight:600, color:'#fcd34d' }
+          : { text:'Awaiting dedicated testnet vault', size:mobile ? 10.5 : 11, weight:600, color:'#fcd34d' },
+        { text:t.status + ' · ' + t.backing, size:mobile ? 11 : 11, weight:700, color:t.live ? '#6ee7b7' : t.color }
+      ];
+    }
+    let detail;
+    if (!t.c) detail = t.status;
+    else if (t.pending && !failed) detail = 'FUNDED / ZK PENDING';
+    else if (!view().liveRail) detail = t.short + ' · ' + t.status;
+    else detail = t.status + ' · ' + t.short.replace(/ B?FUZZY$/, '') + ' · ' + t.backing;
+    const lines = [
+      { text:w.name, size:mobile ? 12 : 13, weight:700, color:'#f8fafc' },
+      { text:detail, size:mobile ? 10.5 : 11, weight:600, color:t.live ? '#6ee7b7' : (t.pending && !failed ? '#fcd34d' : t.color) }
+    ];
+    if (t.pending) {
+      lines.push({ text:t.short, size:mobile ? 10.5 : 11, weight:600, color:'#c4b5fd' });
+    }
+    return lines;
+  }
+
+  function layout() {
+    if (hubPill) hubPill.hidden = false;
+    const br = banner.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    area.top = sr.top - br.top - banner.clientTop;
+    area.bottom = sr.bottom - br.top - banner.clientTop;
+    const h = Math.max(1, area.bottom - area.top);
+    mobile = mobileQuery.matches;
+
+    worlds.forEach(w => {
+      const isHub = w === hub;
+      w.lines = labelLines(w);
+      w.align = 'center';
+      if (!mobile) {
+        w.r = isHub ? 31 : (width < 850 ? 17 : 23);
+        w.x = width * w.dx;
+        if (w.dy === 'top') w.y = area.top + w.r + 7;
+        else if (w.dy === 'middle') w.y = area.top + h * .49;
+        else if (w.dy === 'bottom') w.y = area.bottom - 76;
+        else w.y = area.top + h * .43;
+        w.maxLabel = Math.min(210, width * .28);
+        if (w.slot === 'base_sepolia') {
+          w.x = width * .50;
+          w.align = 'left';
+          w.maxLabel = 180;
+        }
+        if (!isHub && w.dy === 'middle') w.maxLabel = Math.min(190, width * .18);
+      } else {
+        w.r = isHub ? 25 : 15;
+        if (isHub) {
+          w.x = width / 2;
+          w.y = area.top + h * .455;
+          w.maxLabel = width * .62;
+        } else if (w.slot === 'midnight_testnet') {
+          w.x = width / 2;
+          w.y = area.top + h * .925;
+          w.align = 'center';
+          w.horizontal = true;
+          w.maxLabel = width - 70;
+        } else {
+          const left = w.mx < .5;
+          w.x = left ? w.r + 16 : width - w.r - 16;
+          w.y = area.top + h * w.my;
+          w.align = left ? 'left' : 'right';
+          w.maxLabel = width / 2 - (w.r * 2 + 34);
+        }
+      }
+      w.horizontal = mobile
+        ? !isHub
+        : w.slot === 'base_sepolia';
+
+      let lineOffset = 0;
+      w.lines.forEach(line => {
+        line.size = fitSize(line.text, line.size, line.weight, w.maxLabel, SANS);
+        line.width = measure(line.text, line.size, line.weight, SANS);
+        line.height = line.size + 4;
+        line.offset = lineOffset;
+        lineOffset += line.height;
+      });
+      const lw = Math.max(...w.lines.map(l => l.width));
+      const lh = lineOffset;
+      let lx, ly;
+      if (w.horizontal) {
+        if (w.slot === 'midnight_testnet') {
+          const groupWidth = w.r * 2 + 10 + lw;
+          w.x = (width - groupWidth) / 2 + w.r;
+          lx = w.x + w.r + 10;
+          w.align = 'left';
+        } else if (w.align === 'left') {
+          lx = w.x + w.r + 9;
+        } else {
+          lx = w.x - w.r - 9 - lw;
+        }
+        ly = w.y - lh / 2;
+      } else {
+        lx = w.x - lw / 2;
+        ly = w.y + (isHub ? w.r + (mobile ? 15 : 19) + hubPillSpace() : w.r + 10);
+      }
+      lx = Math.max(6, Math.min(width - lw - 6, lx));
+      w.label = { x:lx, y:ly, w:lw, h:lh };
+      w.box = {
+        x1:Math.min(w.x - w.r - 5, lx - 4),
+        y1:Math.min(w.y - w.r - 5, ly - 3),
+        x2:Math.max(w.x + w.r + 5, lx + lw + 4),
+        y2:Math.max(w.y + w.r + 5, ly + lh + 3)
+      };
+    });
+    placeHubPill();
+  }
+
+  const glowCache = new Map();
+  function glow(x, y, radius, color, alpha) {
+    let sprite = glowCache.get(color);
+    if (!sprite) {
+      sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 128;
+      const g = sprite.getContext('2d');
+      const grad = g.createRadialGradient(64,64,0,64,64,64);
+      grad.addColorStop(0, rgba(color,.85));
+      grad.addColorStop(.18, rgba(color,.42));
+      grad.addColorStop(.5, rgba(color,.12));
+      grad.addColorStop(1, rgba(color,0));
+      g.fillStyle = grad;
+      g.fillRect(0,0,128,128);
+      glowCache.set(color, sprite);
+    }
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(sprite, x-radius, y-radius, radius*2, radius*2);
+    ctx.globalAlpha = 1;
+  }
+
+  function route(w) {
+    const dx = w.x - hub.x, dy = w.y - hub.y;
+    const len = Math.hypot(dx,dy) || 1;
+    const bend = (mobile ? .12 : .16) * (w.index % 2 ? 1 : -1);
+    if (w.slot === 'base_sepolia' && !mobile) {
+      return {x0:hub.x,y0:hub.y,cx:hub.x-65,cy:(hub.y+w.y)/2,x1:w.x,y1:w.y,len};
+    }
+    return {
+      x0:hub.x, y0:hub.y,
+      cx:(hub.x + w.x)/2 - dy * bend,
+      cy:(hub.y + w.y)/2 + dx * bend * (mobile ? .65 : 1),
+      x1:w.x, y1:w.y, len
+    };
+  }
+  function point(p, t) {
+    const u = 1-t;
+    return {
+      x:u*u*p.x0 + 2*u*t*p.cx + t*t*p.x1,
+      y:u*u*p.y0 + 2*u*t*p.cy + t*t*p.y1
+    };
+  }
+  function strokeRoute(p) {
+    ctx.beginPath();
+    ctx.moveTo(p.x0,p.y0);
+    ctx.quadraticCurveTo(p.cx,p.cy,p.x1,p.y1);
+    ctx.stroke();
+  }
+
+  function packet(p, progress, reverse, color, strength) {
+    const t = reverse ? 1-progress : progress;
+    const fade = Math.min(1, progress*8, (1-progress)*8) * strength;
+    for (let j=9; j>=0; j--) {
+      const q = progress - j*.014;
+      if (q < 0 || q > 1) continue;
+      const pt = point(p, reverse ? 1-q : q);
+      ctx.beginPath();
+      ctx.arc(pt.x,pt.y, Math.max(.4, (mobile ? 2 : 2.5) * (1-j/11)), 0, TAU);
+      ctx.fillStyle = rgba(color, fade * (1-j/10) * .65);
+      ctx.fill();
+    }
+    const pt = point(p,t);
+    glow(pt.x,pt.y,mobile ? 10 : 13,color,fade);
+    ctx.beginPath();
+    ctx.arc(pt.x,pt.y,mobile ? 1.8 : 2.3,0,TAU);
+    ctx.fillStyle = 'rgba(255,255,255,' + fade + ')';
+    ctx.fill();
+  }
+
+  function ellipse(x,y,rx,ry,rotation,start,end) {
+    ctx.beginPath();
+    ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rotation,start || 0,end === undefined ? TAU : end);
+    ctx.stroke();
+  }
+
+  function drawPlanet(w, time) {
+    const t = info(w);
+    const active = hovered === w || selected === w;
+    const target = active ? 1 : 0;
+    w.hover = motionQuery.matches ? target : w.hover + (target-w.hover)*.18;
+    const isHub = w === hub;
+    const r = w.r * (1 + w.hover*.10);
+    const color = t.color;
+    const pulse = motionQuery.matches ? .5 : .5 + .5*Math.sin(time*1.5 + w.index);
+
+    glow(w.x,w.y,r*(isHub ? 3.1 : 2.5) + w.hover*12,color,
+      (isHub ? .65 : .35) + pulse*(t.pending ? .12 : .15) + w.hover*.3);
+
+    if (isHub) {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(56,189,248,.38)';
+      ctx.setLineDash([]);
+      ellipse(w.x,w.y,r+9,r+9,0);
+      ctx.strokeStyle = 'rgba(52,211,153,.55)';
+      ctx.setLineDash([18,7,4,7]);
+      ctx.lineDashOffset = -time*9;
+      ellipse(w.x,w.y,r+15,r+15,0);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(56,189,248,.65)';
+      ctx.lineWidth = 1.5;
+      for (let k=0;k<3;k++) {
+        const a = -time*.45 + k*TAU/3;
+        ellipse(w.x,w.y,r+20,r+20,0,a,a+.65);
+      }
+      ctx.lineDashOffset = 0;
+    }
+
+    if (t.pending || (!t.live && t.c)) {
+      ctx.setLineDash([4,4]);
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = failed ? 'rgba(148,163,184,.65)' : 'rgba(167,139,250,.9)';
+      ctx.lineDashOffset = -time*3;
+      ellipse(w.x,w.y,r+7+pulse*1.5,r+7+pulse*1.5,0);
+      ctx.strokeStyle = failed ? 'rgba(148,163,184,.4)' : 'rgba(245,158,11,.55)';
+      ctx.lineDashOffset = time*3;
+      ellipse(w.x,w.y,r+11+pulse*1.5,r+11+pulse*1.5,0);
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+    }
+
+    if (w.image) {
+      const size = r * (isHub ? 2.65 : 2.85);
+      ctx.drawImage(w.image,w.x-size/2,w.y-size/2,size,size);
+    } else {
+      const g = ctx.createRadialGradient(w.x-r*.35,w.y-r*.4,1,w.x,w.y,r);
+      g.addColorStop(0,'#e0f2fe');
+      g.addColorStop(.25,color);
+      g.addColorStop(1,'#071326');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(w.x,w.y,r,0,TAU); ctx.fill();
+    }
+
+    if (w.hover > .02) {
+      ctx.strokeStyle = rgba(color === '#94a3b8' ? '#38bdf8' : '#fbbf24', .85*w.hover);
+      ctx.lineWidth = 1.5;
+      ellipse(w.x,w.y,r+(isHub ? 23 : 8),r+(isHub ? 23 : 8),0);
+    }
+  }
+
+  const hubPill = document.getElementById('qg-hub-token');
+  function hubPillSpace() {
+    if (!hubPill) return 0;
+    return mobile ? 0 : 31;
+  }
+  function placeHubPill() {
+    if (!hubPill || !hub || !hub.label) return;
+    const v = view();
+    const img = hubPill.querySelector('img');
+    const fb = hubPill.querySelector('.qg-hub-token-fallback');
+    const sym = hubPill.querySelector('.qg-hub-token-sym');
+    if (v.logo) {
+      if (img.getAttribute('src') !== v.logo) img.setAttribute('src', v.logo);
+      img.hidden = false;
+      fb.hidden = true;
+      img.className = (v.id === 'XMEMES' ? 'ring-xmemes' : v.id === 'BP' ? 'ring-bp' : '');
+    } else {
+      img.hidden = true;
+      fb.hidden = false;
+      fb.textContent = 'C';
+    }
+    sym.textContent = v.symbol;
+    hubPill.classList.toggle('ring-xmemes', v.id === 'XMEMES');
+    hubPill.classList.toggle('ring-bp', v.id === 'BP');
+    hubPill.hidden = false;
+    const ph = hubPill.offsetHeight || (mobile ? 22 : 24);
+    const pw = hubPill.offsetWidth || 70;
+    let left = hub.x - pw / 2;
+    left = Math.max(6, Math.min(width - pw - 6, left));
+    let top = hub.label.y - ph - 6;
+    if (mobile) {
+      // Mobile: sit inline to the left of the hub name so the hub text block keeps its original spacing.
+      const first = hub.lines && hub.lines[0];
+      const fw = first ? first.width : 0;
+      const fh = first ? first.height : 18;
+      left = hub.x - fw / 2 - pw - 6;
+      if (left < 4) left = hub.x + fw / 2 + 6;
+      left = Math.max(4, Math.min(width - pw - 4, left));
+      top = hub.label.y + fh / 2 - ph / 2;
+    }
+    hubPill.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+  }
+
+  function drawLabels(w) {
+    const l = w.label;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = w.align === 'left' ? 'left' : w.align === 'right' ? 'right' : 'center';
+    const x = ctx.textAlign === 'left' ? l.x : ctx.textAlign === 'right' ? l.x+l.w : l.x+l.w/2;
+    w.lines.forEach(line => {
+      font(line.size,line.weight,SANS);
+      const y = l.y + line.offset + line.height/2;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(4,7,17,.94)';
+      ctx.strokeText(line.text,x,y);
+      ctx.fillStyle = line.color;
+      ctx.fillText(line.text,x,y);
+    });
+  }
+
+  function draw() {
+    if (!width || !height) return;
+    const time = motionQuery.matches ? 0 : elapsed;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#040711';
+    ctx.fillRect(0,0,width,height);
+
+    glow(hub.x,hub.y,Math.max(width,height)*.48,'#0b4a78',.32);
+    glow(width*.85,height*.65,width*.35,'#312e81',.22);
+
+    const starCount = mobile ? 75 : stars.length;
+    for (let i=0;i<starCount;i++) {
+      const s=stars[i];
+      const a=.22 + .48*(.5+.5*Math.sin(time*s.speed+s.phase));
+      ctx.fillStyle='rgba(203,225,255,'+a+')';
+      ctx.beginPath(); ctx.arc(s.x*width,s.y*height,s.r,0,TAU); ctx.fill();
+    }
+
+    const h=area.bottom-area.top;
+    ctx.lineWidth=1;
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(56,189,248,.13)';
+    ellipse(hub.x,hub.y,width*(mobile?.43:.40),h*.36,-.04);
+    ctx.strokeStyle='rgba(52,211,153,.10)';
+    ellipse(hub.x,hub.y,width*(mobile?.32:.29),h*.25,-.04);
+    ctx.setLineDash([2,7]);
+    ctx.strokeStyle='rgba(148,163,184,.18)';
+    ellipse(hub.x,hub.y,width*(mobile?.47:.47),h*.46,.03);
+    ctx.setLineDash([]);
+
+    const liveSpokes=spokes.filter(w=>info(w).live);
+    let activeId=null;
+    if (data && Array.isArray(data.history) && data.history.length) {
+      const latest=data.history[0];
+      activeId=latest.fromChain==='xrpl' ? latest.toChain : latest.fromChain;
+    }
+    // Rotate the highlighted illustrative pulse route among currently live worlds.
+    if (!motionQuery.matches && liveSpokes.length) {
+      const cycle=Math.floor(time/5);
+      if (cycle>0) activeId=liveSpokes[(cycle-1)%liveSpokes.length].id;
+    }
+    if (hovered || selected) activeId=(hovered || selected).id;
+
+    spokes.forEach(w=>{
+      const t=info(w), p=route(w);
+      const gold=t.live && w.id===activeId;
+      const color=gold ? '#fbbf24' : t.color;
+      ctx.lineCap='round';
+      if (t.live) {
+        ctx.setLineDash([]);
+        ctx.strokeStyle=rgba(color,gold ? .12 : .07);
+        ctx.lineWidth=gold ? 7 : 5;
+        strokeRoute(p);
+        ctx.strokeStyle=rgba(color,gold ? .72 : .38);
+        ctx.lineWidth=gold ? 1.6 : 1.1;
+        strokeRoute(p);
+        if (!motionQuery.matches) {
+          const phase=(time/(4.2+(w.index%3)*.45)+w.index*.137)%1;
+          packet(p,phase,false,gold?'#fbbf24':'#38bdf8',1);
+          packet(p,(phase+.5)%1,true,'#34d399',.95);
+        } else {
+          const a=point(p,.38), b=point(p,.68);
+          glow(a.x,a.y,7,'#38bdf8',.8);
+          glow(b.x,b.y,7,'#34d399',.8);
+        }
+      } else {
+        ctx.setLineDash([5,6]);
+        ctx.lineDashOffset=-time*4;
+        ctx.strokeStyle=t.pending && !failed ? 'rgba(167,139,250,.65)' : 'rgba(148,163,184,.3)';
+        ctx.lineWidth=1.2;
+        strokeRoute(p);
+        ctx.setLineDash([]);
+        ctx.lineDashOffset=0;
+      }
+    });
+
+    spokes.forEach(w=>drawPlanet(w,time));
+    drawPlanet(hub,time);
+    worlds.forEach(drawLabels);
+  }
+
+  function element(tag, cls, text, color) {
+    const el=document.createElement(tag);
+    if(cls) el.className=cls;
+    if(text!==undefined) el.textContent=text;
+    if(color) el.style.color=color;
+    return el;
+  }
+  function fillHUD(container,w) {
+    const t=info(w);
+    container.replaceChildren();
+    container.style.borderColor=rgba(t.color,.65);
+    const title=element('div','qg-hud-title');
+    title.appendChild(element('span','',w.name + (w===hub ? ' · Hub' : ' · Spoke')));
+    title.appendChild(element('span','qg-hud-status',t.status,t.live?'#6ee7b7':t.pending?'#fcd34d':t.color));
+    container.appendChild(title);
+    function row(k,v) {
+      const r=element('div','qg-hud-row');
+      r.appendChild(element('span','',k));
+      r.appendChild(element('span','',v));
+      container.appendChild(r);
+    }
+    const vw = view();
+    row('Token', w===hub ? vw.symbol + ' (native hub)' : vw.bridged + ' (bridged)');
+    row(w===hub?'Custody Vault':'Vault reserve',t.balance);
+    if(t.c && vw.liveRail) {
+      if(w===hub) row('Fee Vault',t.fee);
+      else if(t.pending) row('Native funding',full(t.c.nativeBalance)+' '+(t.c.nativeSymbol||''));
+      else row('Circulating',full(t.c.bridgedSupply)+' BFUZZY');
+    } else if (t.c && !vw.liveRail) {
+      if (w!==hub) row('Circulating', '0 ' + vw.bridged);
+      row('Token rail', vw.kind === 'custom' ? 'Custom token · awaiting dedicated testnet vault' : 'Listed · awaiting dedicated testnet vault');
+    }
+    row('Backing',t.backing);
+    const note=element('div','qg-hud-note',
+      (failed?'Last received data shown. ': '') + t.zero +
+      (t.live?' · Fixed supply':''));
+    container.appendChild(note);
+    if(container===dock) {
+      container.appendChild(element('div','qg-hud-note','Tap empty space to close.'));
+    }
+  }
+
+  function updateHUD() {
+    const w=mobile ? selected : (hovered || selected);
+    tooltip.hidden=true;
+    dock.hidden=true;
+    if(!w) return;
+    if(mobile) {
+      fillHUD(dock,w);
+      dock.hidden=false;
+    } else {
+      fillHUD(tooltip,w);
+      tooltip.hidden=false;
+      const tw=tooltip.offsetWidth, th=tooltip.offsetHeight;
+      let x=w.x+w.r+18;
+      if(x+tw>width-10) x=w.x-w.r-18-tw;
+      let y=w.y-th/2;
+      // Keep the hub details readable by placing its tooltip beside the hub.
+      x=Math.max(10,Math.min(width-tw-10,x));
+      y=Math.max(48,Math.min(height-th-10,y));
+      tooltip.style.left=x+'px';
+      tooltip.style.top=y+'px';
+    }
+  }
+
+  function hit(e) {
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    let best=null, distance=Infinity;
+    worlds.forEach(w=>{
+      const b=w.box;
+      if(!b) return;
+      const pad=mobile?5:3;
+      if(x>=b.x1-pad && x<=b.x2+pad && y>=b.y1-pad && y<=b.y2+pad) {
+        const d=Math.hypot(x-w.x,y-w.y);
+        if(d<distance){best=w;distance=d;}
+      }
+    });
+    return best;
+  }
+
+  function resize(force) {
+    const w=banner.clientWidth, h=banner.clientHeight;
+    if(!w || !h) return;
+    const nextDpr=Math.min(window.devicePixelRatio || 1,2);
+    const wasMobile=mobile;
+    const changed=force || w!==width || h!==height || nextDpr!==dpr;
+    width=w; height=h; dpr=nextDpr;
+    if(changed) {
+      canvas.width=Math.round(width*dpr);
+      canvas.height=Math.round(height*dpr);
+    }
+    layout();
+    if(wasMobile!==mobile) {
+      hovered=null;
+      selected=null;
+    }
+    updateHUD();
+    draw();
+  }
+
+  function shouldAnimate() {
+    return !document.hidden && !motionQuery.matches && onScreen;
+  }
+  function stop() {
+    if(raf) cancelAnimationFrame(raf);
+    raf=0;
+    lastFrame=0;
+  }
+  function frame(now) {
+    raf=0;
+    if(!shouldAnimate()) return;
+    if(lastFrame) elapsed+=Math.min((now-lastFrame)/1000,.05);
+    lastFrame=now;
+    draw();
+    raf=requestAnimationFrame(frame);
+  }
+  function syncAnimation() {
+    if(shouldAnimate()) {
+      if(!raf) raf=requestAnimationFrame(frame);
+    } else {
+      stop();
+      if(!document.hidden) draw();
+    }
+  }
+  function renderStill() {
+    if(!raf && !document.hidden) draw();
+  }
+
+  canvas.addEventListener('pointermove',e=>{
+    if(mobile || e.pointerType==='touch') return;
+    const w=hit(e);
+    canvas.style.cursor=w?'pointer':'default';
+    if(w!==hovered) {
+      hovered=w;
+      updateHUD();
+      renderStill();
+    }
+  });
+  canvas.addEventListener('pointerleave',()=>{
+    hovered=null;
+    canvas.style.cursor='default';
+    updateHUD();
+    renderStill();
+  });
+  banner.addEventListener('click',e=>{
+    if(dock.contains(e.target) || access.contains(e.target)) return;
+    const w=hit(e);
+    selected=w;
+    hovered=null;
+    updateHUD();
+    renderStill();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && (selected || hovered)) {
+      selected=null; hovered=null;
+      if(access.contains(document.activeElement)) document.activeElement.blur();
+      updateHUD(); renderStill();
+    }
+  });
+  access.addEventListener('focusout',e=>{
+    if(!access.contains(e.relatedTarget)) {
+      selected=null;
+      updateHUD(); renderStill();
+    }
+  });
+
+  function refreshLabels() {
+    layout();
+    worlds.forEach(w=>{
+      const t=info(w);
+      w.button.textContent=w.name+' — '+t.status;
+      w.button.setAttribute('aria-label',w.name+', '+t.status+', vault reserve '+t.balance+', backing '+t.backing);
+    });
+    updateHUD();
+    draw();
+  }
+  document.addEventListener('qg:testnet-status',e=>{
+    data=e.detail;
+    failed=false;
+    refreshLabels();
+  });
+  document.addEventListener('qg:testnet-status-error',()=>{
+    failed=true;
+    refreshLabels();
+  });
+  document.addEventListener('qg:mission-token',()=>{
+    selected=null; hovered=null;
+    applyHub();
+    resize(true);
+    refreshLabels();
+  });
+  applyHub();
+
+  if(window.ResizeObserver) {
+    const observer=new ResizeObserver(()=>resize(false));
+    observer.observe(banner);
+    observer.observe(stage);
+  }
+  window.addEventListener('resize',()=>resize(false));
+  window.addEventListener('orientationchange',()=>{
+    resize(true);
+    setTimeout(()=>resize(true),250);
+  });
+  function listen(query,fn) {
+    if(query.addEventListener) query.addEventListener('change',fn);
+    else if(query.addListener) query.addListener(fn);
+  }
+  listen(mobileQuery,()=>resize(true));
+  listen(motionQuery,()=>{syncAnimation();draw();});
+  document.addEventListener('visibilitychange',syncAnimation);
+  if(window.IntersectionObserver) {
+    const observer=new IntersectionObserver(entries=>{
+      onScreen=entries[0].isIntersecting;
+      syncAnimation();
+    });
+    observer.observe(banner);
+  }
+  function watchDpr() {
+    if(!window.matchMedia) return;
+    const q=window.matchMedia('(resolution: '+(window.devicePixelRatio || 1)+'dppx)');
+    const changed=()=>{resize(true);watchDpr();};
+    if(q.addEventListener) q.addEventListener('change',changed,{once:true});
+  }
+  watchDpr();
+  resize(true);
+  syncAnimation();
+})();
+</script>
+  <script>
+    (function () {
+      const fmt = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 6 });
+      const shortHash = (h) => h ? h.slice(0, 10) + '…' + h.slice(-6) : '—';
+      const qgEsc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const qgUrl = (v) => {
+        try {
+          const u = new URL(String(v ?? ''), window.location.href);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? qgEsc(u.href) : '#';
+        } catch (_) { return '#'; }
+      };
+
+      const EXPLORER_MAP = {
+        xrpl: (a) => 'https://testnet.xrpl.org/accounts/' + a,
+        solana: (a) => 'https://solscan.io/account/' + a + '?cluster=devnet',
+        xahau: (a) => 'https://test.xahauexplorer.com/en/explorer/' + a,
+        stellar: (a) => 'https://stellar.expert/explorer/testnet/account/' + a,
+        base_sepolia: (a) => 'https://sepolia.basescan.org/address/' + a,
+        bnb_testnet: (a) => 'https://testnet.bscscan.com/address/' + a,
+        hedera_testnet: (a) => 'https://hashscan.io/testnet/account/' + a,
+        midnight_testnet: () => 'https://preview.midnightexplorer.com/',
+      };
+
+      const DISPLAY_ORDER = ['xrpl', 'solana', 'xahau', 'midnight_testnet', 'base_sepolia', 'bnb_testnet', 'stellar', 'hedera_testnet'];
+
+      function copyText(text, el) {
+        navigator.clipboard.writeText(text).then(() => {
+          const old = el.textContent;
+          el.textContent = 'COPIED ✓';
+          setTimeout(() => (el.textContent = old), 1400);
+        });
+      }
+
+      let missionRequest = null;
+      let lastMissionAttempt = 0;
+      let lastMissionData = null;
+      const CHAIN_SHORT = { xrpl: 'XRPL', solana: 'Solana', xahau: 'Xahau', stellar: 'Stellar', base_sepolia: 'Base', bnb_testnet: 'BNB Smart Chain', hedera_testnet: 'Hedera', midnight_testnet: 'Midnight' };
+      function currentView() {
+        return (typeof window.qgMissionView === 'function' && window.qgMissionView()) ||
+          { kind: 'listed', id: 'FUZZY', name: 'FUZZY', symbol: 'FUZZY', bridged: 'BFUZZY', hub: 'xrpl', logo: '/assets/tokens/fuzzy.png', address: 'rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62', liveRail: true };
+      }
+      function tokenCell(label, isHub, v) {
+        const ring = v.id === 'XMEMES' ? ' class="ring-xmemes"' : v.id === 'BP' ? ' class="ring-bp"' : '';
+        const logo = v.logo ? '<img' + ring + ' src="' + qgEsc(v.logo) + '" width="20" height="20" alt="" decoding="async">' : '<span class="mc-token-fallback" aria-hidden="true" style="width:20px;height:20px;min-width:20px;min-height:20px;font-size:9px;">C</span>';
+        return '<span class="mc-reg-token">' + logo + '<span class="mc-token-tag ' + (isHub ? 'hub' : '') + '">' + qgEsc(label) + '</span></span>';
+      }
+      function bindCopies(root) {
+        root.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy'), btn));
+        });
+        root.querySelectorAll('[data-copy-addr]').forEach((el) => {
+          el.addEventListener('click', () => copyText(el.getAttribute('data-copy-addr'), el));
+        });
+      }
+      function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+
+      // Honest view for the 12 other listed tokens and custom pasted addresses:
+      // no dedicated testnet vault exists yet, so every token count is shown as 0.
+      function renderPendingView(d, v) {
+        const hubName = CHAIN_SHORT[v.hub] || v.hub;
+        const chains = (d && Array.isArray(d.chains)) ? d.chains : [];
+        const liveCount = chains.filter((c) => c.liveExecutable).length;
+        const fundedOnly = chains.filter((c) => !c.liveExecutable && c.funded).length;
+        const kindLabel = v.kind === 'custom' ? 'Custom token' : 'Listed token';
+        if (d) {
+          document.getElementById('mc-chip-live').innerHTML = '<span class="pulse-dot green"></span>' + liveCount + ' / 8 Live On-Chain' + (fundedOnly ? ' · ' + fundedOnly + ' Funded (ZK Pending)' : '');
+        }
+        document.getElementById('mc-chip-proof').innerHTML = '<span class="pulse-dot"></span>AWAITING DEDICATED TESTNET VAULT';
+
+        setText('kpi-rails-label', 'Live Testnet Rails');
+        if (d) {
+          setText('kpi-rails', liveCount + ' / 8 Live');
+          setText('kpi-rails-note', liveCount + ' of 8 chain rails verified live on-chain. Infrastructure health is shared across every token rail.');
+        }
+        setText('kpi-vault-label', hubName + ' Native Hub · ' + v.symbol);
+        setText('kpi-vault', '0 ' + v.symbol);
+        setText('kpi-vault-note', kindLabel + ' · ' + hubName + ' is the native hub world · Awaiting dedicated testnet vault.');
+        setText('kpi-invariant-label', 'Bridged on 7 Spoke Worlds');
+        setText('kpi-invariant', '0 ' + v.bridged);
+        setText('kpi-invariant-note', 'Zero-Burn Lock-and-Release Vault design · ' + v.symbol + ' → ' + v.bridged + ' · no ' + v.bridged + ' released yet.');
+        setText('kpi-fees-label', 'Token Address');
+        const a = v.address || '';
+        setText('kpi-fees', a.length > 16 ? a.slice(0, 8) + '…' + a.slice(-6) : a);
+        const feeEl = document.getElementById('kpi-fees');
+        feeEl.style.fontSize = '18px';
+        feeEl.style.cursor = 'pointer';
+        feeEl.title = a + ' (click to copy)';
+        feeEl.setAttribute('data-copy-token', a);
+        setText('kpi-fees-note', 'Native ' + hubName + ' address · click to copy · ' + kindLabel + ' planetary configuration.');
+
+        setText('mc-standby-k1', 'Native Hub World');
+        setText('mc-user-bal', hubName);
+        setText('mc-standby-k2', 'Total Bridged');
+        setText('mc-total-bridged', '0 ' + v.bridged);
+        setText('mc-standby-k3', 'Token Rail');
+        setText('mc-replay-cnt', 'Vault pending');
+        if (d) setText('mc-sync-time', 'Synced ' + new Date(d.updatedAt).toLocaleTimeString());
+
+        setText('mc-registry-title', v.symbol + ' · ' + hubName + ' Hub & 7 Spoke Worlds · Awaiting dedicated testnet vault');
+        const order = [v.hub].concat(DISPLAY_ORDER.filter((id) => id !== v.hub));
+        const regBody = document.getElementById('mc-registry-tbody');
+        if (!chains.length) {
+          regBody.innerHTML = '<tr><td colspan="6" style="color:#94a3b8;">Live chain status unavailable right now.</td></tr>';
+        } else {
+          regBody.innerHTML = order.map((id) => chains.find((c) => c.id === id)).filter(Boolean).map((c) => {
+            const isHub = c.id === v.hub;
+            const isLive = !!c.liveExecutable;
+            const sym = isHub ? v.symbol : v.bridged;
+            const addr = c.addresses.vault || c.addresses.authority || c.addresses.issuer || '';
+            const explorerUrl = (EXPLORER_MAP[c.id] || (() => c.explorerAddrUrl))(addr);
+            const balTxt = isHub
+              ? 'Hub vault: 0 ' + sym + ' · Awaiting dedicated testnet vault'
+              : 'Vault: 0 ' + sym + ' · Circulating: 0 ' + sym + (c.funded && !isLive ? ' · ZK pending' : '');
+            return (
+              '<tr>' +
+                '<td><strong>' + qgEsc(c.name) + '</strong>' + (isHub ? ' <span class="mc-token-tag hub">HUB</span>' : '') + '</td>' +
+                '<td>' + tokenCell(sym, isHub, v) + '</td>' +
+                '<td style="font-size:12px;color:#cbd5e1;white-space:nowrap;">' + qgEsc(balTxt) + '</td>' +
+                '<td><span class="mc-status-badge ' + (isLive ? 'live' : 'faucet') + '">' + (isLive ? '● LIVE ON-CHAIN' : (c.funded ? '● FUNDED (ZK PENDING)' : '○ FAUCET NEEDED')) + '</span></td>' +
+                '<td><div class="mc-addr-cell" title="' + qgEsc(addr) + '" data-copy-addr="' + qgEsc(addr) + '">' + qgEsc(addr) + '</div></td>' +
+                '<td><div class="mc-btn-group">' +
+                  '<button type="button" class="mc-act-btn" data-copy="' + qgEsc(addr) + '">COPY</button>' +
+                  '<a class="mc-act-btn exp" href="' + qgUrl(explorerUrl) + '" target="_blank" rel="noopener noreferrer">EXPLORER ↗</a>' +
+                '</div></td>' +
+              '</tr>'
+            );
+          }).join('');
+          bindCopies(regBody);
+        }
+
+        setText('mc-ledger-title', v.symbol + ' Testnet Ledger · Awaiting dedicated testnet vault');
+        document.getElementById('mc-tx-tbody').innerHTML = '<tr><td colspan="7" style="color:#94a3b8;">No ' + qgEsc(v.symbol) + ' testnet transfers yet — ' + qgEsc(kindLabel.toLowerCase()) + ' is awaiting its dedicated testnet vault. The live FUZZY ledger is shown when FUZZY is selected.</td></tr>';
+      }
+
+      function restoreFuzzyLabels() {
+        setText('kpi-rails-label', 'Live Testnet Rails');
+        setText('kpi-vault-label', 'XRPL Custody Vault');
+        setText('kpi-invariant-label', '1:1 Reserve Invariant');
+        setText('kpi-fees-label', 'Bridge Fee Vault (0.50%)');
+        const feeEl = document.getElementById('kpi-fees');
+        feeEl.style.fontSize = '';
+        feeEl.style.cursor = '';
+        feeEl.removeAttribute('title');
+        feeEl.removeAttribute('data-copy-token');
+        setText('mc-standby-k1', 'Test User XRPL');
+        setText('mc-standby-k2', 'Total Bridged');
+        setText('mc-standby-k3', 'Anti-Replay Txs');
+        setText('mc-registry-title', 'Verified Planetary Gate Public Addresses (Testnet)');
+        setText('mc-ledger-title', 'Live On-Chain Testnet Transaction Ledger');
+      }
+      document.getElementById('kpi-fees').addEventListener('click', (e) => {
+        const a = e.currentTarget.getAttribute('data-copy-token');
+        if (a && navigator.clipboard) navigator.clipboard.writeText(a).catch(() => {});
+      });
+      function loadMissionControl() {
+        if (missionRequest) return missionRequest;
+        lastMissionAttempt = Date.now();
+        missionRequest = fetchMissionControl().finally(() => { missionRequest = null; });
+        return missionRequest;
+      }
+
+      async function fetchMissionControl() {
+        let d;
+        try {
+          const r = await fetch('/api/testnet/status', { cache: 'no-store' });
+          if (!r.ok) throw new Error('Status unavailable');
+          d = await r.json();
+          if (!d || !d.ok) throw new Error('Status unavailable');
+        } catch (e) {
+          document.dispatchEvent(new CustomEvent('qg:testnet-status-error'));
+          throw e;
+        }
+        lastMissionData = d;
+        renderMissionData(d);
+      }
+
+      function renderMissionData(d) {
+        document.dispatchEvent(new CustomEvent('qg:testnet-status', { detail: d }));
+        const activeView = currentView();
+        if (!activeView.liveRail) {
+          renderPendingView(d, activeView);
+          return;
+        }
+        restoreFuzzyLabels();
+
+        const liveCount = d.chains.filter((c) => c.liveExecutable).length;
+        const needCount = d.chains.length - liveCount;
+
+        const fundedOnly = d.chains.filter((c) => !c.liveExecutable && c.funded).length; document.getElementById('mc-chip-live').innerHTML = '<span class="pulse-dot green"></span>' + liveCount + ' / 8 Live On-Chain' + (fundedOnly ? ' · ' + fundedOnly + ' Funded (ZK Pending)' : '');
+        document.getElementById('mc-chip-proof').innerHTML = '<span class="pulse-dot green"></span>' + ((d.invariant.backed1to1 && d.invariant.zeroBurnVerified) ? 'LOCK &amp; RELEASE · ZERO BURN ✓' : (d.invariant.rpcStatus === 'degraded' ? 'RESERVE CHECK DEGRADED' : (d.invariant.backed1to1 ? 'BACKED 1:1 ✓' : 'CHECK RESERVES')));
+
+        document.getElementById('kpi-rails').textContent = liveCount + ' / 8 Live';
+        document.getElementById('kpi-rails-note').textContent = liveCount === 8 ? 'All 8 chains verified live on-chain (Zero-Burn Fixed-Supply Vaults, including Midnight Compact ZK).' : (liveCount + ' chains verified live on-chain (Zero-Burn Vaults); 8/8 funded.');
+        document.getElementById('kpi-vault').textContent = fmt(d.invariant.xrplVaultFuzzy) + ' FUZZY';
+        document.getElementById('kpi-invariant').textContent = (d.invariant.backed1to1 && d.invariant.zeroBurnVerified) ? '1:1 · ZERO BURN ✓' : (d.invariant.backed1to1 ? 'BACKED 1:1 ✓' : 'WARNING');
+        document.getElementById('kpi-invariant-note').textContent = d.invariant.rpcStatus === 'degraded'
+          ? 'Reserve verification unavailable: ' + Object.keys(d.invariant.rpcErrors || {}).join(', ') + ' did not return valid data.'
+          : 'Vault ' + fmt(d.invariant.xrplVaultFuzzy) + ' FUZZY ≥ Bridged ' + fmt(d.invariant.totalBridgedSupply) + ' BFUZZY.';
+        document.getElementById('kpi-fees').textContent = fmt(d.invariant.xrplFeeVaultFuzzy) + ' FUZZY';
+        document.getElementById('kpi-fees-note').textContent = '0.50% bridge fee collected · ' + d.processedTxCount + ' anti-replay txs recorded.';
+
+        document.getElementById('mc-user-bal').textContent = fmt(d.invariant.xrplUserFuzzy) + ' FUZZY';
+        document.getElementById('mc-total-bridged').textContent = fmt(d.invariant.totalBridgedSupply) + ' BFUZZY';
+        document.getElementById('mc-replay-cnt').textContent = String(d.processedTxCount);
+        document.getElementById('mc-sync-time').textContent = 'Synced ' + new Date(d.updatedAt).toLocaleTimeString();
+
+        const ordered = DISPLAY_ORDER.map((id) => d.chains.find((c) => c.id === id)).filter(Boolean);
+        const regBody = document.getElementById('mc-registry-tbody');
+        regBody.innerHTML = ordered.map((c) => {
+          const isHub = c.id === 'xrpl';
+          const isLive = !!c.liveExecutable;
+          const tokenLabel = isHub ? 'FUZZY' : 'BFUZZY';
+          const tokenHtml = tokenCell(tokenLabel, isHub, currentView());
+          const addr = c.addresses.vault || c.addresses.authority || c.addresses.issuer || '';
+          const explorerUrl = (EXPLORER_MAP[c.id] || (() => c.explorerAddrUrl))(addr);
+          const balTxt = isHub
+            ? 'Vault: ' + fmt(c.tokenBalance) + ' FUZZY · ' + c.nativeBalance + ' XRP'
+            : (isLive
+                ? 'Vault: ' + fmt(c.spokeVaultBalance) + ' · Circ: ' + fmt(c.bridgedSupply) + ' BFUZZY'
+                : (c.funded ? fmt(c.nativeBalance) + ' ' + c.nativeSymbol + ' · Awaiting Compact ZK' : '0 BFUZZY · ' + c.nativeBalance + ' ' + c.nativeSymbol));
+          return (
+            '<tr>' +
+              '<td><strong>' + qgEsc(c.name) + '</strong></td>' +
+              '<td>' + tokenHtml + '</td>' +
+              '<td style="font-size:12px;color:#cbd5e1;white-space:nowrap;">' + qgEsc(balTxt) + '</td>' +
+              '<td><span class="mc-status-badge ' + (isLive ? 'live' : 'faucet') + '">' + (isLive ? '● LIVE ON-CHAIN' : (c.funded ? '● FUNDED (ZK PENDING)' : '○ FAUCET NEEDED')) + '</span></td>' +
+              '<td><div class="mc-addr-cell" title="' + qgEsc(addr) + '" data-copy-addr="' + qgEsc(addr) + '">' + qgEsc(addr) + '</div></td>' +
+              '<td><div class="mc-btn-group">' +
+                '<button type="button" class="mc-act-btn" data-copy="' + qgEsc(addr) + '">COPY</button>' +
+                '<a class="mc-act-btn exp" href="' + qgUrl(explorerUrl) + '" target="_blank" rel="noopener noreferrer">EXPLORER ↗</a>' +
+                (!isLive && !c.funded ? '<a class="mc-act-btn faucet" href="' + qgUrl(c.faucetUrl) + '" target="_blank" rel="noopener noreferrer">FAUCET ↗</a>' : '') +
+              '</div></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        regBody.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy'), btn));
+        });
+        regBody.querySelectorAll('[data-copy-addr]').forEach((el) => {
+          el.addEventListener('click', () => copyText(el.getAttribute('data-copy-addr'), el));
+        });
+
+        const txBody = document.getElementById('mc-tx-tbody');
+        if (!d.history || !d.history.length) {
+          txBody.innerHTML = '<tr><td colspan="7" style="color:#94a3b8;">No testnet transfers recorded yet.</td></tr>';
+        } else {
+          txBody.innerHTML = d.history.map((h) => (
+            '<tr>' +
+              '<td style="white-space:nowrap;">' + new Date(h.at).toISOString().replace('T', ' ').slice(0, 19) + '</td>' +
+              '<td><strong>' + qgEsc(String(h.direction ?? '').toUpperCase()) + '</strong></td>' +
+              '<td>' + qgEsc(fmt(h.amount)) + '</td>' +
+              '<td>' + (h.bridgeFee ? qgEsc(fmt(h.bridgeFee)) + ' FUZZY' : '0') + '</td>' +
+              '<td><a class="mc-tx-link" href="' + qgUrl(h.lockExplorerUrl) + '" target="_blank" rel="noopener noreferrer">' + qgEsc(shortHash(h.lockTxHash)) + ' ↗</a></td>' +
+              '<td><a class="mc-tx-link" href="' + qgUrl(h.releaseExplorerUrl) + '" target="_blank" rel="noopener noreferrer">' + qgEsc(shortHash(h.releaseTxHash)) + ' ↗</a></td>' +
+              '<td><span class="mc-status-badge live">' + (h.reserveBacked1to1 ? '1:1 ✓' : 'CHECK') + '</span></td>' +
+            '</tr>'
+          )).join('');
+        }
+      }
+
+      document.addEventListener('qg:mission-token', () => {
+        if (lastMissionData) renderMissionData(lastMissionData);
+        else loadMissionControl().catch(() => {});
+      });
+
+      document.getElementById('mc-refresh-btn').addEventListener('click', () => {
+        loadMissionControl().catch((e) => console.error(e));
+      });
+      loadMissionControl().catch((e) => console.error(e));
+      setInterval(() => {
+        if (!document.hidden) loadMissionControl().catch(() => {});
+      }, 20000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - lastMissionAttempt >= 20000) {
+          loadMissionControl().catch(() => {});
+        }
+      });
+    })();
+  </script>
+  <script src="./wallet-connect.js?v=20261226audit1"></script>
+  <script src="./i18n.js?v=20261226i18n1"></script>
+  <script src="./tour.js?v=20261226tour3"></script>
+</body>
+</html>
+

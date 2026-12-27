@@ -1,0 +1,209 @@
+/* Quantum Gate mobile optimization — phones and small tablets only.
+   Loaded last. Desktop (>= 861px) is unchanged. */
+
+@media (max-width: 860px) {
+  html {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+    padding-top: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Sticky header stays in normal flow, so wrapped translated labels
+     can never cover the eyebrow, hero heading, or Angel DAO pill. */
+  header.topbar {
+    position: sticky !important;
+    top: 0;
+    left: auto;
+    right: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    gap: 6px 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  header.topbar .brand { min-width: 0; }
+  header.topbar .nav-right {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  header.topbar .qgw-header,
+  header.topbar .qgw-btn,
+  header.topbar .status-pill,
+  header.topbar #qg-lang-btn {
+    max-width: 100%;
+  }
+  header.topbar .qgw-btn,
+  header.topbar #qg-lang-btn,
+  header.topbar .status-pill {
+    min-height: 40px;
+  }
+
+  .hero-launchpad {
+    padding-top: 16px !important;
+    min-height: 0 !important;
+    align-items: flex-start !important;
+  }
+  .mc-main { padding-top: 16px !important; }
+  .wrap { padding-top: 16px !important; }
+
+  .container,
+  .wrap,
+  main,
+  section,
+  .panel-card,
+  .planet-card,
+  .leap-hud {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  img, svg, video, canvas { max-width: 100%; }
+  svg { overflow: hidden; }
+
+  /* iOS Safari zooms focused fields under 16px */
+  input, select, textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+  button, .btn-primary, .btn-secondary, .qgt-tab, .copy-btn, .mc-act-btn {
+    min-height: 40px;
+  }
+
+  .qg-token-logo,
+  .token-orb-badge,
+  .planet-card .bt-stack > .qg-token-logo {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .footer-inner,
+  .footer-inner > div,
+  .footer-inner nav {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .footer-inner span,
+  .footer-inner a {
+    overflow-wrap: anywhere;
+  }
+
+  .telemetry-list { grid-template-columns: minmax(0, 1fr); }
+  .tel-item { min-width: 0; overflow-wrap: anywhere; }
+
+  .metrics {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .metric { min-width: 0; overflow-wrap: anywhere; }
+  .pros-cons { grid-template-columns: minmax(0, 1fr) !important; }
+
+  .table-wrap,
+  div[style*="overflow-x"] {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #qg-lang-search { font-size: 16px !important; min-height: 44px; }
+  #qg-lang-modal {
+    max-width: calc(100% - 0px);
+    width: 100%;
+  }
+  #qgLangGate {
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+  .qg-lang-opt { min-height: 44px; }
+
+  #qg-tour-welcome {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .qg-tour-welcome-card,
+  #qg-tour-card {
+    width: min(420px, calc(100% - 0px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .qg-tour-welcome-card {
+    max-width: min(420px, calc(100vw - 24px)) !important;
+  }
+  .qg-tour-welcome-card h2,
+  .qg-tour-welcome-card p,
+  #qg-tour-card h2,
+  #qg-tour-card p {
+    overflow-wrap: anywhere;
+  }
+  .qg-tour-welcome-actions,
+  .qg-tour-nav,
+  .qg-tour-nav .qg-tour-actions {
+    flex-wrap: wrap !important;
+    max-width: 100%;
+  }
+  .qg-tour-welcome-go,
+  .qg-tour-welcome-skip,
+  .qg-tour-btn {
+    max-width: 100%;
+    white-space: normal;
+    min-height: 44px;
+  }
+  #qg-tour-launch {
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    min-height: 44px;
+  }
+
+  .field-select,
+  .field-input,
+  .text-input,
+  .token-addr-input,
+  #mc-addr-input {
+    font-size: 16px !important;
+  }
+
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions > * { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  header.topbar {
+    row-gap: 6px;
+  }
+  .hero-title { font-size: 32px; line-height: 1.08; }
+  .container { padding-left: 14px; padding-right: 14px; }
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .qgt-tab { white-space: normal; font-size: 13px; }
+  .planet-card { padding-left: 14px; padding-right: 14px; }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: 156px; }
+  #quantum-gate, #planets, #leap-console, #launchpad, #crew, #planet-grid {
+    scroll-margin-top: 156px;
+  }
+}

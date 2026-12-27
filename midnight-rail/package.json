@@ -1,0 +1,18 @@
+{
+  "name": "bcdex-midnight-rail",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "^0.22.0",
+    "@midnight-ntwrk/ledger-v9": "^1.0.2",
+    "@midnight-ntwrk/wallet-sdk-hd": "^4.0.0",
+    "@midnightntwrk/midnight-js-contracts": "^6.0.0",
+    "@midnightntwrk/midnight-js-http-client-proof-provider": "^6.0.0",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "^6.0.0",
+    "@midnightntwrk/midnight-js-level-private-state-provider": "^6.0.0",
+    "@midnightntwrk/midnight-js-node-zk-config-provider": "^6.0.0",
+    "@midnightntwrk/wallet-sdk-facade": "^5.0.1",
+    "bip39": "^3.1.2"
+  }
+}

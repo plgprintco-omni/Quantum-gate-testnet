@@ -1,0 +1,35 @@
+{
+  "network": "preview",
+  "deployedAt": "2026-12-26T21:49:07.753Z",
+  "walletAddress": "mn_addr_preview1w0nlteqddpf7782a2zmqy8c0484f520f0zk0xfyu906ndkyr2laqzel4k6",
+  "authorityHashHex": "79add45a47380882b2f8279343aa6de48aad155093950e77bca36fe7e9c92e6f",
+  "fixedSupply": 100000000,
+  "dustRegTxId": "004bb6ec278d5f661d9ecb8f04c551b1377f6bfa43ed38e943ccd9010f70361f27",
+  "contractAddress": "7318c6280c7ff310d77b3dcca001afa3416fb1e04e87ac1a38ebbc817b1cac2f",
+  "deployTxId": "0044b516c78ce814a7d47c4b9fed09106b7bcee622510f79b0887e419833456ab8",
+  "deployTxHash": "99f51316aea4842e94ff30d3c9ad9dbae89ab8f80cd2d977140417497cfbab41",
+  "rpcUrl": "https://rpc.preview.midnight.network/",
+  "indexerUrl": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "proofServerUrl": "http://127.0.0.1:6300",
+  "verification": {
+    "amount": 250000,
+    "releaseTxId": "00e116f889a887b69e8cf9bfad12ef5f5cdf1cf98f9ee293d5bbaae9ee5d078640",
+    "releaseTxHash": "46aa19206dc465e7471d95a521eb49511b99e1a72264ce32d9e109b1c4f933e2",
+    "afterRelease": {
+      "spokeVaultBalance": 99750000,
+      "bridgedSupply": 250000,
+      "fixedSupply": 100000000,
+      "totalReleases": 1
+    },
+    "lockTxId": "00b8c5a47467b85e2afcb704d898fce32a6064db1917237c6ed1312587eda607cd",
+    "lockTxHash": "cb5e398773ce52da8ca56a360a2048e0b9ff36fa64eaa4e48cf073ab9f808cab",
+    "afterLock": {
+      "spokeVaultBalance": 100000000,
+      "bridgedSupply": 0,
+      "fixedSupply": 100000000,
+      "totalReleases": 1,
+      "totalLocks": 1
+    },
+    "zeroBurnInvariantVerified": true
+  }
+}

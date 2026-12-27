@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Quantum Gate — BC DEX</title>
+  <meta name="description" content="Quantum Gate (QG) by BC DEX: orbital-grade cross-chain settlement across XRPL, Solana, Xahau, Midnight, Base, BNB, Stellar, and Hedera.">
+  <link rel="stylesheet" href="./styles.css?v=20261226mob1">
+
+  <style id="qt-live-testnet-css">
+    .qt-live-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #04111f;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.15s ease;
+      box-shadow: 0 8px 26px rgba(56, 189, 248, 0.25);
+    }
+    .qt-live-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(56, 189, 248, 0.36); }
+    .qt-live-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .qt-live-btn.faucet-mode {
+      background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(251,191,36,0.18));
+      border-color: rgba(245,158,11,0.55);
+      color: #fde68a;
+      box-shadow: none;
+    }
+    .qt-exec-panel {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(6, 12, 26, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      display: none;
+    }
+    .qt-exec-panel.show { display: block; }
+    .qt-exec-panel.ok { border-color: rgba(52, 211, 153, 0.5); }
+    .qt-exec-panel.warn { border-color: rgba(245, 158, 11, 0.5); }
+    .qt-exec-panel.err { border-color: rgba(251, 113, 133, 0.55); color: #fecdd3; }
+    .qt-exec-panel a { color: #38bdf8; text-decoration: none; font-family: var(--mono, ui-monospace, monospace); }
+    .qt-exec-panel a:hover { text-decoration: underline; }
+    .qt-mini-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .qt-mini-btn {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+      background: rgba(56,189,248,0.12); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.35);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .qt-mini-btn:hover { background: rgba(56,189,248,0.24); }
+    .qt-reserve-bar {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(9, 15, 30, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .qt-reserve-items { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .qt-res-item { display: flex; flex-direction: column; gap: 2px; }
+    .qt-res-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
+    .qt-res-v { font-size: 13.5px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .qt-proof-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7;
+    }
+    .qt-planet-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 7px; border-radius: 999px; margin-top: 6px;
+    }
+    .qt-planet-badge.live { background: rgba(52,211,153,0.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+    .qt-planet-badge.faucet { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  </style>
+  <link rel="canonical" href="https://quantumgate.bcdex.app/">
+  <meta property="og:url" content="https://quantumgate.bcdex.app/">
+  <meta property="og:site_name" content="Quantum Gate">
+  <link rel="stylesheet" href="./wallet-connect.css?v=20261226mob1">
+  <link rel="stylesheet" href="./trade.css?v=20261226mob1">
+<link rel="stylesheet" href="./tour.css?v=20261226mob1">
+  <link rel="stylesheet" href="./i18n.css?v=20261226mob1">
+  <link rel="stylesheet" href="./mobile.css?v=20261226mob2">
+</head>
+<body>
+    <header class="topbar">
+    <a class="brand" href="#quantum-gate">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="1.6"/>
+          <ellipse cx="12" cy="12" rx="10.8" ry="4.2" transform="rotate(-24 12 12)" stroke="#f59e0b" stroke-width="1.3"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.3">QG</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">QUANTUM GATE</span>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#quantum-gate" class="active">Quantum Gate</a>
+      <a href="#planets">Planets</a>
+      <a href="#leap-console">Quantum Leap</a>
+      <a href="#launchpad">Launchpad</a>
+      <a href="./network.html">Mission Control</a>
+      <a href="#crew">Crew &amp; Partners</a>
+    </nav>
+
+    <div class="nav-right">
+      <span class="status-pill" style="border-color:rgba(52,211,153,0.45);color:#6ee7b7;"><span class="pulse-dot green"></span>LIVE TESTNET</span>
+      <a class="nav-cta" href="./network.html">Mission Control →</a>
+    </div>
+  </header>
+
+  <!-- Wormhole Fold Transition Overlay -->
+  <div class="wormhole-overlay" id="wormhole-overlay" aria-hidden="true">
+    <canvas id="wormhole-canvas"></canvas>
+    <div class="wormhole-ring">
+      <span class="wormhole-label">QUANTUM LEAP</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: Night Quantum Gate Hero -->
+  <section class="hero-launchpad" id="quantum-gate">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Welcome to the Quantum Gate, choose your destination.</span>
+          <p class="hero-tagline">One Quantum Gate. Eight Worlds. Choose Your Timeline.</p>
+          <h1 class="hero-title">Not a bridge.<br><span class="accent">A quantum leap.</span></h1>
+          <p class="hero-sub">
+            Open multi-token cross-chain settlement engineered with aerospace precision — starting with FUZZY / BFUZZY, with any token project able to launch new planetary rails via the Launchpad.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="btn-initiate-leap">
+              <span>INITIATE LEAP</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <a class="btn-secondary" href="#planets">Jump to Planets</a>
+          </div>
+          <div class="hero-metrics-bar">
+            <div class="hero-metric">
+              <span class="hero-metric-val">8 WORLDS</span>
+              <span class="hero-metric-lbl">Planetary Rails Online</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-val">0.50%</span>
+              <span class="hero-metric-lbl">Flat Bridge Fee</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-val">FUZZY ↔ BFUZZY</span>
+              <span class="hero-metric-lbl">Flagship Transit Rail</span>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-val">OUTSIDE LIQUIDITY</span>
+              <span class="hero-metric-lbl">Standard Swap Routing</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="leap-hud" aria-label="T-Minus Quantum Leap Countdown">
+          <div class="hud-header">
+            <span class="hud-label"><span class="pulse-dot amber"></span>T-MINUS TO LEAP</span>
+            <span class="hud-code">PAD 01 · ORBITAL</span>
+          </div>
+          <div class="countdown-clock" id="leap-clock">T-00:00:14</div>
+          <div class="countdown-sub" id="leap-phase">CRYOGENIC VENTING · GATE LOCKED</div>
+          <div class="hud-progress">
+            <div class="hud-progress-bar" id="leap-progress"></div>
+          </div>
+          <div class="hud-rows">
+            <div class="hud-cell">
+              <div class="hud-cell-k">Launch Vehicle</div>
+              <div class="hud-cell-v">QUANTUM GATE MK.I</div>
+            </div>
+            <div class="hud-cell">
+              <div class="hud-cell-k">Destination</div>
+              <div class="hud-cell-v">8 Planetary Gates</div>
+            </div>
+            <div class="hud-cell">
+              <div class="hud-cell-k">Primary Rail</div>
+              <div class="hud-cell-v">XRPL ↔ Solana</div>
+            </div>
+            <div class="hud-cell">
+              <div class="hud-cell-k">Bridge Fee</div>
+              <div class="hud-cell-v">0.50% Bridged</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary hud-btn" id="hud-leap-btn">
+            <span>ENGAGE WORMHOLE FOLD</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Planetary Network Selector -->
+  <section class="planets-section" id="planets">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Planetary Network Selector</span>
+          <h2 class="section-title">One Quantum Gate. Eight Worlds. Choose Your Timeline.</h2>
+          <p class="section-desc">
+            Every blockchain operates as its own world with its own atmosphere and verified public gate address. Click any planet to set your Origin or Destination coordinates.
+          </p>
+        </div>
+        <div class="selector-legend">
+          <span class="legend-chip"><span class="pulse-dot green"></span>8 Planetary Gates Online</span>
+          <span class="legend-chip"><span class="pulse-dot"></span>Origin: <strong id="legend-origin">XRPL (FUZZY)</strong></span>
+          <span class="legend-chip"><span class="pulse-dot amber"></span>Dest: <strong id="legend-dest">Solana (BFUZZY)</strong></span>
+        </div>
+      </div>
+
+      <div class="planet-grid" id="planet-grid">
+        <!-- 1. XRPL -->
+        <article class="planet-card selected-origin" data-planet="xrpl" data-name="XRPL (FUZZY)" data-symbol="FUZZY" data-addr="rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62">
+          <div class="planet-sky sky-xrpl">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">ORIGIN</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-xrpl" src="./assets/planet-xrpl.png?v=20261226e" alt="XRPL planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">XRPL</div>
+              <div class="planet-token">FUZZY · Ocean World</div>
+              <div class="planet-world-desc">Azure aurora horizon</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>XRP LEDGER</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62">rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62</span>
+              <button type="button" class="copy-btn" data-copy="rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: FUZZY, SEAL, FARM, DROP, ARMY, PHOENIX, BEARCHAMP, LHT, PROFIT, DEEPTIDE, XMEN, XMEMES, BBP" title="Bridged tokens: FUZZY, SEAL, FARM, DROP, ARMY, PHOENIX, BEARCHAMP, LHT, PROFIT, DEEPTIDE, XMEN, XMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Solana -->
+        <article class="planet-card selected-dest" data-planet="solana" data-name="Solana (BFUZZY)" data-symbol="BFUZZY" data-addr="rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD">
+          <div class="planet-sky sky-solana">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">DEST</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-solana" src="./assets/planet-solana.png?v=20261226e" alt="Solana planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Solana</div>
+              <div class="planet-token">BFUZZY · Nebula Moon</div>
+              <div class="planet-world-desc">Plasma-ring twilight</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>SOLANA</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD">rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD</span>
+              <button type="button" class="copy-btn" data-copy="rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Xahau -->
+        <article class="planet-card" data-planet="xahau" data-name="Xahau (XAH)" data-symbol="XAH" data-addr="rhcatzfFfqikZz2bUGzimkEJHP9PhZiTrP">
+          <div class="planet-sky sky-xahau">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-xahau" src="./assets/planet-xahau.png?v=20261226e" alt="Xahau planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Xahau</div>
+              <div class="planet-token">XAH · Ringed Desert</div>
+              <div class="planet-world-desc">Copper amber twilight</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>XAHAU</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="rhcatzfFfqikZz2bUGzimkEJHP9PhZiTrP">rhcatzfFfqikZz2bUGzimkEJHP9PhZiTrP</span>
+              <button type="button" class="copy-btn" data-copy="rhcatzfFfqikZz2bUGzimkEJHP9PhZiTrP">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Midnight -->
+        <article class="planet-card" data-planet="midnight" data-name="Midnight (NIGHT)" data-symbol="NIGHT" data-addr="mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855">
+          <div class="planet-sky sky-midnight">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-midnight" src="./assets/planet-midnight.png?v=20261226e" alt="Midnight planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Midnight</div>
+              <div class="planet-token">NIGHT · Eclipse Moon</div>
+              <div class="planet-world-desc">Zero-knowledge corona</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>MIDNIGHT</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855">mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855</span>
+              <button type="button" class="copy-btn" data-copy="mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Base -->
+        <article class="planet-card" data-planet="base" data-name="Base (ETH)" data-symbol="ETH" data-addr="0x188Ca78896c891149A53227aB34Af8eb5e391589">
+          <div class="planet-sky sky-base">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-base" src="./assets/planet-base.png?v=20261226e" alt="Base planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Base</div>
+              <div class="planet-token">ETH · Orbital Dome</div>
+              <div class="planet-world-desc">Sapphire atmospheric halo</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>EVM ALIAS</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="0x188Ca78896c891149A53227aB34Af8eb5e391589">0x188Ca78896c891149A53227aB34Af8eb5e391589</span>
+              <button type="button" class="copy-btn" data-copy="0x188Ca78896c891149A53227aB34Af8eb5e391589">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. BNB Chain -->
+        <article class="planet-card" data-planet="bnb" data-name="BNB Chain (BNB)" data-symbol="BNB" data-addr="0x188Ca78896c891149A53227aB34Af8eb5e391589">
+          <div class="planet-sky sky-bnb">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-bnb" src="./assets/planet-bnb.png?v=20261226e" alt="BNB planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">BNB Chain</div>
+              <div class="planet-token">BNB · Solar World</div>
+              <div class="planet-world-desc">Gold sandstone horizon</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>EVM ALIAS</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="0x188Ca78896c891149A53227aB34Af8eb5e391589">0x188Ca78896c891149A53227aB34Af8eb5e391589</span>
+              <button type="button" class="copy-btn" data-copy="0x188Ca78896c891149A53227aB34Af8eb5e391589">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Stellar -->
+        <article class="planet-card" data-planet="stellar" data-name="Stellar (XLM)" data-symbol="XLM" data-addr="GCRHCATW2HOH7HUOHCWT3VSYKIKCR4T2GRH5ECA2J4MFJI6UC4EH7IUG">
+          <div class="planet-sky sky-stellar">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-stellar" src="./assets/planet-stellar.png?v=20261226e" alt="Stellar planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Stellar</div>
+              <div class="planet-token">XLM · Crystal Moon</div>
+              <div class="planet-world-desc">Polar cyan stardust</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>STELLAR</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="GCRHCATW2HOH7HUOHCWT3VSYKIKCR4T2GRH5ECA2J4MFJI6UC4EH7IUG">GCRHCATW2HOH7HUOHCWT3VSYKIKCR4T2GRH5ECA2J4MFJI6UC4EH7IUG</span>
+              <button type="button" class="copy-btn" data-copy="GCRHCATW2HOH7HUOHCWT3VSYKIKCR4T2GRH5ECA2J4MFJI6UC4EH7IUG">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Hedera -->
+        <article class="planet-card" data-planet="hedera" data-name="Hedera (HBAR)" data-symbol="HBAR" data-addr="0x188Ca78896c891149A53227aB34Af8eb5e391589">
+          <div class="planet-sky sky-hedera">
+            <div class="planet-sky-top">
+              <span class="rail-badge"><span class="pulse-dot green"></span>ONLINE</span>
+              <span class="role-tag">SELECT</span>
+            </div>
+            <div class="planet-orb-wrap"><img class="planet-orb planet-render orb-hedera" src="./assets/planet-hedera.png?v=20261226e" alt="Hedera planet"></div>
+            <div class="planet-sky-bottom">
+              <div class="planet-name">Hedera</div>
+              <div class="planet-token">HBAR · Basalt World</div>
+              <div class="planet-world-desc">Boreal jade atmosphere</div>
+            </div>
+          </div>
+          <div class="planet-body">
+            <div class="addr-label-row">
+              <span>Public Gate Address</span>
+              <span>EVM ALIAS</span>
+            </div>
+            <div class="addr-box">
+              <span class="addr-text" title="0x188Ca78896c891149A53227aB34Af8eb5e391589">0x188Ca78896c891149A53227aB34Af8eb5e391589</span>
+              <button type="button" class="copy-btn" data-copy="0x188Ca78896c891149A53227aB34Af8eb5e391589">Copy</button>
+            </div>
+
+            <div class="bridged-tokens-block">
+              <span class="bt-label">Bridged</span>
+              <div class="bt-stack-row" role="img" aria-label="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP" title="Bridged tokens: BFUZZY, BSEAL, BFARM, BDROP, BARMY, BPHOENIX, BBEARCHAMP, BLHT, BPROFIT, BDEEPTIDE, BXMEN, BXMEMES, BBP">
+                <span class="bt-stack" aria-hidden="true">
+                  <img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/seal.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/farm.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/drop.png" width="24" height="24" alt="" decoding="async">
+                  <img class="qg-token-logo" src="/assets/tokens/army.png" width="24" height="24" alt="" decoding="async">
+                </span>
+                <span class="bt-count" aria-hidden="true"><b>+8</b><span>more</span></span>
+                <span class="bt-total" aria-hidden="true">13 tokens</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="planets-launchpad-bar">
+        <span>Launching a token on any of these worlds? Every planet is an open multi-token hub.</span>
+        <a class="planets-launchpad-link" href="#launchpad">Apply on the Launchpad →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Quantum Leap Transit Console & Orbital Telemetry -->
+  <section class="console-section" id="leap-console">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Quantum Leap Transit Console</span>
+          <h2 class="section-title">Plot your jump coordinates.</h2>
+          <p class="section-desc">
+            Bridged transfers between XRPL FUZZY and Solana BFUZZY carry a transparent 0.5% bridge fee. Standard single-chain Solana swaps route through outside liquidity with no bridge fee.
+          </p>
+        </div>
+      </div>
+
+      <div class="console-grid">
+        <div class="panel-card">
+          <button type="button" class="token-trigger-bar" id="open-token-modal" aria-label="Select token to bridge">
+            <div class="token-trigger-left">
+              <div class="token-orb-badge" id="trigger-orb-badge"><img class="qg-token-logo" src="/assets/tokens/fuzzy.png" width="38" height="38" alt="" decoding="async"></div>
+              <div class="token-trigger-meta">
+                <div class="token-trigger-title">
+                  <span id="active-token-badge">XRPL FUZZY → SOLANA BFUZZY</span>
+                  <span class="token-verified-dot">✓ Verified</span>
+                </div>
+                <div class="token-trigger-sub" id="trigger-addr-sub">rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62</div>
+              </div>
+            </div>
+            <span class="token-trigger-btn">Select Token ▾</span>
+          </button>
+
+          <div class="field-box">
+            <div class="field-top">
+              <span>Origin World</span>
+              <span id="origin-chain-tag">XRPL</span>
+            </div>
+            <div class="field-row">
+              <input type="number" class="field-input" id="leap-amount" value="100000" min="0" step="any" aria-label="Amount to leap">
+              <select class="field-select" id="origin-select" aria-label="Origin asset">
+                <option value="xrpl" selected>FUZZY · XRPL</option>
+                <option value="solana">BFUZZY · Solana</option>
+                <option value="sol">SOL · Solana</option>
+                <option value="xahau">XAH · Xahau</option>
+                <option value="midnight">NIGHT · Midnight</option>
+                <option value="base">ETH · Base</option>
+                <option value="bnb">BNB · BNB Chain</option>
+                <option value="stellar">XLM · Stellar</option>
+                <option value="hedera">HBAR · Hedera</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flip-row">
+            <button type="button" class="flip-btn" id="flip-direction" title="Switch direction" aria-label="Switch direction">⇅</button>
+          </div>
+
+          <div class="field-box">
+            <div class="field-top">
+              <span>Destination World</span>
+              <span id="dest-chain-tag">SOLANA</span>
+            </div>
+            <div class="field-row">
+              <input type="text" class="field-input" id="leap-output" value="99,500" readonly aria-label="Estimated output">
+              <select class="field-select" id="dest-select" aria-label="Destination asset">
+                <option value="solana" selected>BFUZZY · Solana</option>
+                <option value="xrpl">FUZZY · XRPL</option>
+                <option value="sol">SOL · Solana</option>
+                <option value="xahau">XAH · Xahau</option>
+                <option value="midnight">NIGHT · Midnight</option>
+                <option value="base">ETH · Base</option>
+                <option value="bnb">BNB · BNB Chain</option>
+                <option value="stellar">XLM · Stellar</option>
+                <option value="hedera">HBAR · Hedera</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quote-breakdown">
+            <div class="q-row">
+              <span class="q-k">Transit Rail</span>
+              <span class="q-v" id="q-rail">Quantum Gate · Bridged Rail</span>
+            </div>
+            <div class="q-row">
+              <span class="q-k">Bridge Fee</span>
+              <span class="q-v" id="q-fee">0.50%</span>
+            </div>
+            <div class="q-row" id="q-outside-row" style="display:none;">
+              <span class="q-k">Outside Liquidity Help</span>
+              <span class="q-v" id="q-outside-fee">—</span>
+            </div>
+            <div class="q-row" id="q-total-row" style="display:none;">
+              <span class="q-k">Total Fees</span>
+              <span class="q-v" id="q-total-fee">—</span>
+            </div>
+            <div class="q-row">
+              <span class="q-k">Liquidity Routing</span>
+              <span class="q-v" id="q-routing">Direct 1:1 Quantum Gate Settlement</span>
+            </div>
+            <div class="q-row">
+              <span class="q-k">Destination Gate</span>
+              <span class="q-v" id="q-gate-addr">rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD</span>
+            </div>
+          </div>
+
+          <button type="button" class="qt-live-btn" id="leap-submit-btn">Execute Live Testnet Leap →</button>
+          <div class="qt-exec-panel" id="testnet-exec-panel" aria-live="polite"></div>
+        </div>
+
+        <div class="visual-frame">
+          <img src="./assets/hero-quantum-gate.png" alt="Orbital transit vessel approaching a Quantum Gate ring above a planet">
+          <div class="visual-caption">
+            <span class="eyebrow">Orbital Telemetry · Jump Coordinates</span>
+            <h3 style="margin:0;font-size:21px;font-weight:800;">Engineered for deterministic planetary settlement.</h3>
+            <div class="telemetry-list">
+              <div class="tel-item">
+                <h4>0.50% Bridge Fee</h4>
+                <p>Flat, transparent bridge fee on cross-chain bridged pairs. Zero hidden spreads.</p>
+              </div>
+              <div class="tel-item">
+                <h4>Outside Liquidity</h4>
+                <p>Standard single-chain swaps route through outside liquidity with zero bridge fee.</p>
+              </div>
+              <div class="tel-item">
+                <h4>Verified Public Gates</h4>
+                <p>Every planetary rail publishes its deterministic public gate address for open inspection.</p>
+              </div>
+              <div class="tel-item">
+                <h4>Mission Control</h4>
+                <p>Real-time honest relay telemetry and rail readiness tracked on <a href="./network.html" style="color:var(--cyan);text-decoration:underline;">Mission Control</a>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qt-reserve-bar" id="testnet-reserve-bar">
+        <div class="qt-reserve-items">
+          <div class="qt-res-item">
+            <span class="qt-res-k">XRPL Custody Vault</span>
+            <span class="qt-res-v" id="qt-res-vault">Syncing live RPC…</span>
+          </div>
+          <div class="qt-res-item">
+            <span class="qt-res-k">Total Bridged BFUZZY</span>
+            <span class="qt-res-v" id="qt-res-bridged">—</span>
+          </div>
+          <div class="qt-res-item">
+            <span class="qt-res-k">Bridge Fee Vault (0.50%)</span>
+            <span class="qt-res-v" id="qt-res-fee">—</span>
+          </div>
+          <span class="qt-proof-chip" id="qt-res-proof">BACKED 1:1 ✓</span>
+        </div>
+        <a class="qt-mini-btn" href="./network.html">Full Orbital Telemetry →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Token Launchpad (Listing Applications) -->
+  <section class="crew-section" id="launchpad">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Token Launchpad · Multi-Chain Listing Portal</span>
+          <h2 class="section-title">Apply to launch or list your token.</h2>
+          <p class="section-desc">
+            Request a dedicated Quantum Gate rail for your token across XRPL, Solana, Xahau, Midnight, Base, BNB, Stellar, and Hedera.
+          </p>
+        </div>
+      </div>
+
+      <div class="crew-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        <div class="form-card" id="launchpad-form-card">
+          <span class="eyebrow">Token Listing Application</span>
+          <h3>Submit Your Token to the Launchpad</h3>
+          <p>For teams launching a new token or opening cross-chain Quantum Gate rails for an existing asset.</p>
+          <input class="text-input" id="lp-token-name" type="text" placeholder="Token name &amp; ticker (e.g. MYTOKEN)" disabled>
+          <input class="text-input" id="lp-token-addr" type="text" placeholder="Home chain &amp; token contract / issuer" disabled>
+          <input class="text-input" id="lp-target-chains" type="text" placeholder="Target chains (e.g. XRPL ↔ Solana ↔ Midnight)" disabled>
+          <input class="text-input" type="text" placeholder="Project website, X handle, or docs link" disabled>
+          <button type="button" class="btn-disabled" disabled>Apply to Launchpad · Live Testnet</button>
+        </div>
+
+        <div class="form-card">
+          <span class="eyebrow">Launchpad Clearance</span>
+          <h3>What a Launchpad Listing Includes</h3>
+          <p>Every approved token receives full aerospace-grade cross-chain transit on Quantum Gate:</p>
+          <ul style="margin:0 0 18px 18px;padding:0;color:var(--muted);line-height:1.7;font-size:0.93rem;">
+            <li><strong>Verified Planetary Rail:</strong> Dedicated 1:1 Quantum Gate settlement with transparent 0.50% bridge fee.</li>
+            <li><strong>Native Swap Routing:</strong> Standard single-chain swaps routed via outside liquidity with 0% bridge fee.</li>
+            <li><strong>Planetary Selector Placement:</strong> Listed directly inside the BC DEX Quantum Leap transit console.</li>
+            <li><strong>Mission Control Telemetry:</strong> Public gate address and live rail status visible on Mission Control.</li>
+          </ul>
+          <button type="button" class="btn-disabled" disabled>Listing Requirements · Live Testnet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Flight Crew, Venture & Partners -->
+  <section class="crew-section" id="crew">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Mission Dispatch</span>
+          <h2 class="section-title">Build the planetary transit network.</h2>
+          <p class="section-desc">
+            Engineers, liquidity partners, and ecosystem teams looking to dock new planetary rails onto Quantum Gate.
+          </p>
+        </div>
+      </div>
+
+      <div class="crew-grid">
+        <div class="form-card">
+          <span class="eyebrow">Flight Crew</span>
+          <h3>Join the Crew</h3>
+          <p>Protocol engineers, cryptographic auditors, and aerospace-minded builders.</p>
+          <input class="text-input" type="text" placeholder="Your name or handle" disabled>
+          <input class="text-input" type="text" placeholder="Portfolio, GitHub, or X" disabled>
+          <button type="button" class="btn-disabled" disabled>Apply · Live Testnet</button>
+        </div>
+
+        <div class="form-card">
+          <span class="eyebrow">Mission Funding</span>
+          <h3>Venture Capital &amp; Funding</h3>
+          <p>Institutional backers and strategic liquidity supporters for multi-chain expansion.</p>
+          <input class="text-input" type="text" placeholder="Firm or fund name" disabled>
+          <input class="text-input" type="text" placeholder="Firm site or deck link" disabled>
+          <button type="button" class="btn-disabled" disabled>Request intro · Live Testnet</button>
+        </div>
+
+        <div class="form-card">
+          <span class="eyebrow">Ecosystem Rails</span>
+          <h3>Strategic Partners &amp; Ideas</h3>
+          <p>Chain foundations, DEX venues, and token teams requesting a Quantum Gate rail.</p>
+          <input class="text-input" type="text" placeholder="Project or chain name" disabled>
+          <input class="text-input" type="text" placeholder="Link to project or proposal" disabled>
+          <button type="button" class="btn-disabled" disabled>Send intro · Live Testnet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>BC DEX · QUANTUM GATE — NOT A BRIDGE. A QUANTUM LEAP.</div>
+      <div style="display:flex;gap:20px;align-items:center;">
+        <a href="#quantum-gate">Quantum Gate</a>
+        <a href="#planets">Planets</a>
+        <a href="#launchpad">Launchpad</a>
+        <a href="./network.html">Mission Control</a>
+        <span style="color:var(--cyan);">LIVE TESTNET</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Token Selector Modal -->
+  <div class="qg-modal-backdrop" id="token-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="token-modal-title">
+    <div class="qg-modal">
+      <div class="qg-modal-head">
+        <h3 id="token-modal-title">Select Token or Paste Address</h3>
+        <button type="button" class="qg-modal-close" id="close-token-modal" aria-label="Close">×</button>
+      </div>
+      <div class="qg-modal-search-wrap">
+        <input
+          type="text"
+          class="token-addr-input"
+          id="token-modal-search"
+          placeholder="Search ticker (FUZZY, SEAL, FARM…) or paste any contract / issuer..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <div class="qg-modal-quick" id="token-modal-quick"></div>
+      <div class="qg-modal-list" id="token-modal-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 1. T-Minus LEAP Countdown
+      var totalSeconds = 15;
+      var remaining = 14;
+      var clockEl = document.getElementById("leap-clock");
+      var phaseEl = document.getElementById("leap-phase");
+      var barEl = document.getElementById("leap-progress");
+      var overlay = document.getElementById("wormhole-overlay");
+      var foldedOnce = false;
+
+      function formatClock(sec) {
+        var s = Math.max(0, sec);
+        var ss = s < 10 ? "0" + s : "" + s;
+        return "T-00:00:" + ss;
+      }
+
+      function triggerWormholeFold() {
+        overlay.classList.add("active");
+        overlay.setAttribute("aria-hidden", "false");
+        runWarpCanvas();
+        setTimeout(function () {
+          var target = document.getElementById("planets");
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        }, 480);
+        setTimeout(function () {
+          overlay.classList.remove("active");
+          overlay.setAttribute("aria-hidden", "true");
+        }, 1150);
+      }
+
+      function runWarpCanvas() {
+        var canvas = document.getElementById("wormhole-canvas");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var stars = [];
+        for (var i = 0; i < 120; i++) {
+          var ang = Math.random() * Math.PI * 2;
+          stars.push({ a: ang, r: 20 + Math.random() * 140, v: 12 + Math.random() * 24, c: i % 3 === 0 ? "#f59e0b" : "#38bdf8" });
+        }
+        var frames = 0;
+        function draw() {
+          ctx.fillStyle = "rgba(5, 7, 13, 0.25)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          for (var j = 0; j < stars.length; j++) {
+            var st = stars[j];
+            var x1 = cx + Math.cos(st.a) * st.r;
+            var y1 = cy + Math.sin(st.a) * st.r;
+            st.r += st.v;
+            var x2 = cx + Math.cos(st.a) * (st.r + st.v * 1.4);
+            var y2 = cy + Math.sin(st.a) * (st.r + st.v * 1.4);
+            ctx.strokeStyle = st.c;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+          frames++;
+          if (frames < 34) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      setInterval(function () {
+        if (remaining > 0) {
+          remaining--;
+          clockEl.textContent = formatClock(remaining);
+          var pct = Math.min(100, Math.round(((totalSeconds - remaining) / totalSeconds) * 100));
+          barEl.style.width = pct + "%";
+          if (remaining <= 5 && remaining > 0) {
+            phaseEl.textContent = "ENGINE IGNITION · QUANTUM RING CHARGING";
+          } else if (remaining === 0) {
+            phaseEl.textContent = "LEAP WINDOW OPEN · FOLDING SPACE";
+            if (!foldedOnce && window.scrollY < 180) {
+              foldedOnce = true;
+              triggerWormholeFold();
+            }
+          }
+        } else {
+          remaining = totalSeconds;
+          phaseEl.textContent = "CRYOGENIC VENTING · GATE LOCKED";
+        }
+      }, 1000);
+
+      document.getElementById("btn-initiate-leap").addEventListener("click", triggerWormholeFold);
+      document.getElementById("hud-leap-btn").addEventListener("click", triggerWormholeFold);
+
+      // 2. Copy Buttons
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var val = btn.getAttribute("data-copy");
+          if (navigator.clipboard && val) {
+            navigator.clipboard.writeText(val).catch(function () {});
+          }
+          var orig = btn.textContent;
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1400);
+        });
+      });
+
+      // 3. Planet Selector -> Transit Console Sync
+      var cards = document.querySelectorAll(".planet-card");
+      var originSelect = document.getElementById("origin-select");
+      var destSelect = document.getElementById("dest-select");
+      var legendOrigin = document.getElementById("legend-origin");
+      var legendDest = document.getElementById("legend-dest");
+      var nextPick = "origin";
+
+      var PLANET_META = {
+        xrpl: { label: "XRPL (FUZZY)", chain: "XRPL", sym: "FUZZY", addr: "rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62" },
+        solana: { label: "Solana (BFUZZY)", chain: "SOLANA", sym: "BFUZZY", addr: "rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD" },
+        sol: { label: "Solana (SOL)", chain: "SOLANA", sym: "SOL", addr: "rhCATYudZ6Pg3aqQcvESRdjhoF4qhRc4nKKLQp5NQaD" },
+        xahau: { label: "Xahau (XAH)", chain: "XAHAU", sym: "XAH", addr: "rhcatzfFfqikZz2bUGzimkEJHP9PhZiTrP" },
+        midnight: { label: "Midnight (NIGHT)", chain: "MIDNIGHT", sym: "NIGHT", addr: "mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855" },
+        base: { label: "Base (ETH)", chain: "BASE · EVM", sym: "ETH", addr: "0x188Ca78896c891149A53227aB34Af8eb5e391589" },
+        bnb: { label: "BNB Chain (BNB)", chain: "BNB · EVM", sym: "BNB", addr: "0x188Ca78896c891149A53227aB34Af8eb5e391589" },
+        stellar: { label: "Stellar (XLM)", chain: "STELLAR", sym: "XLM", addr: "GCRHCATW2HOH7HUOHCWT3VSYKIKCR4T2GRH5ECA2J4MFJI6UC4EH7IUG" },
+        hedera: { label: "Hedera (HBAR)", chain: "HEDERA · EVM", sym: "HBAR", addr: "0x188Ca78896c891149A53227aB34Af8eb5e391589" }
+      };
+
+      var activeToken = "FUZZY";
+      window.qgSelectedToken = function () { return activeToken; };
+      var XRPL_TOKENS = [
+        { id: "FUZZY",     bridged: "BFUZZY",     issuer: "rhCAT4hRdi2Y9puNdkpMzxrdKa5wkppR62" },
+        { id: "SEAL",      bridged: "BSEAL",      issuer: "r4pXXQzJ8soYSX4QKeeW4BzRQS1PCtVYLJ" },
+        { id: "FARM",      bridged: "BFARM",      issuer: "rPrAEfVATUNDTJm9CUa8tYeD7oJrVdEGhU" },
+        { id: "DROP",      bridged: "BDROP",      issuer: "rszenFJoDdiGjyezQc8pME9KWDQH43Tswh" },
+        { id: "ARMY",      bridged: "BARMY",      issuer: "rGG3wQ4kUzd7Jnmk1n5NWPZjjut62kCBfC" },
+        { id: "PHOENIX",   bridged: "BPHOENIX",   issuer: "rDFXbW2ZZCG5WgPtqwNiA2xZokLMm9ivmN" },
+        { id: "BEARCHAMP", bridged: "BBEARCHAMP", issuer: "rhYhn7s6z4HAfuJm7ehuSE7wxepRoUPwpi" },
+        { id: "LHT",       bridged: "BLHT",       issuer: "rHashLabsu2H6hXDSunL8AcVDmTyE17Z35" },
+        { id: "PROFIT",    bridged: "BPROFIT",    issuer: "rJwLNwaBUh9a7ajk9FeeLAuA791wVe3oyg" },
+        { id: "DEEPTIDE",  bridged: "BDEEPTIDE",  issuer: "rnHDzEH4xyW6u4LbXqDoX1uk36v5ovhbFi" },
+        { id: "XMEN",      bridged: "BXMEN",      issuer: "rMFL2KuFPMuiujdbVGbMzNNjj5QKyd6dZf" },
+        { id: "XMEMES",    bridged: "BXMEMES",    issuer: "r4UPddYeGeZgDhSGPkooURsQtmGda4oYQW" },
+        { id: "BP",        bridged: "BBP",        issuer: "3B1ijcocM5EDga6XxQ7JLW7weocQPWWjuhBYG8Vepump", name: "Barking Puppy", origin: "solana", decimals: 6, standard: "Token-2022", pair: "GYwaQP8Lb3vqG7q2c58ZGueVYfF8hYogg8BeSa1FNcpZ" }
+      ];
+      var XRPL_TOKEN_MAP = {};
+      XRPL_TOKENS.forEach(function (t) { XRPL_TOKEN_MAP[t.id] = t; });
+
+      var triggerOrbBadge = document.getElementById("trigger-orb-badge");
+      var triggerAddrSub = document.getElementById("trigger-addr-sub");
+      var activeTokenBadge = document.getElementById("active-token-badge");
+      var consoleCard = document.querySelector("#leap-console .panel-card");
+
+      function getTokenSymbolForPlanet(planet, tok) {
+        if (tok === "BP") return (planet === "solana" || planet === "sol") ? "BP" : "BBP";
+        if (planet === "sol") return "SOL";
+        var entry = XRPL_TOKEN_MAP[tok];
+        if (entry) return planet === "xrpl" ? entry.id : entry.bridged;
+        if (tok === "NIGHT") return "NIGHT";
+        if (tok === "SOL") return planet === "sol" ? "SOL" : "BFUZZY";
+        return tok;
+      }
+
+      function getTokenAddressForPlanet(planet, tok) {
+        var entry = XRPL_TOKEN_MAP[tok];
+        if (tok === "BP" && entry) {
+          if (planet === "solana" || planet === "sol") return entry.issuer;
+          return (PLANET_META[planet] || PLANET_META.xrpl).addr;
+        }
+        if (entry && planet === "xrpl") return entry.issuer;
+        var meta = PLANET_META[planet] || PLANET_META.xrpl;
+        return meta.addr;
+      }
+
+      function updateDropdownOptionLabels() {
+        var chainDisplay = {
+          xrpl: "XRPL",
+          solana: "Solana",
+          sol: "Solana (SOL)",
+          xahau: "Xahau",
+          midnight: "Midnight",
+          base: "Base",
+          bnb: "BNB Chain",
+          stellar: "Stellar",
+          hedera: "Hedera"
+        };
+        [originSelect, destSelect].forEach(function (sel) {
+          Array.prototype.forEach.call(sel.options, function (opt) {
+            var p = opt.value;
+            if (p === "sol") {
+              opt.textContent = activeToken === "BP" ? "BP · Solana" : "SOL · Solana";
+            } else {
+              var sym = getTokenSymbolForPlanet(p, activeToken);
+              opt.textContent = sym + " · " + (chainDisplay[p] || p);
+            }
+          });
+        });
+      }
+
+
+      var PRICE_CACHE = {};
+      var QUOTE_SEQ = 0;
+
+      function fetchSolUsdPrice() {
+        var now = Date.now();
+        if (PRICE_CACHE.SOL && (now - PRICE_CACHE.SOL.ts) < 60000) {
+          return Promise.resolve(PRICE_CACHE.SOL.usd);
+        }
+        return fetch("https://api.dexscreener.com/latest/dex/tokens/So11111111111111111111111111111111111111112")
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var pairs = (data && data.pairs) || [];
+            var best = pairs.find(function (p) { return p && p.priceUsd && parseFloat(p.priceUsd) > 0; });
+            var usd = best ? parseFloat(best.priceUsd) : null;
+            if (usd) PRICE_CACHE.SOL = { usd: usd, ts: Date.now() };
+            return usd;
+          })
+          .catch(function () { return null; });
+      }
+
+      function fetchTokenUsdPrice(tokId) {
+        var now = Date.now();
+        if (PRICE_CACHE[tokId] && (now - PRICE_CACHE[tokId].ts) < 60000) {
+          return Promise.resolve(PRICE_CACHE[tokId].usd);
+        }
+        var entry = XRPL_TOKEN_MAP[tokId];
+        if (!entry) return Promise.resolve(null);
+        return fetch("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(entry.issuer))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var pairs = ((data && data.pairs) || []).filter(function (p) {
+              if (tokId === "BP" && !(p && p.chainId === "solana" && p.baseToken && p.baseToken.address === entry.issuer)) return false;
+              return p && p.priceUsd && parseFloat(p.priceUsd) > 0;
+            });
+            pairs.sort(function (a, b) {
+              return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0);
+            });
+            var usd = pairs.length ? parseFloat(pairs[0].priceUsd) : null;
+            if (usd) PRICE_CACHE[tokId] = { usd: usd, ts: Date.now() };
+            return usd;
+          })
+          .catch(function () { return null; });
+      }
+
+
+      var OUTSIDE_CHAIN = { xrpl: "xrp" };
+      var NATIVE_USD_HINT = { base: null, bnb: null, stellar: null, hedera: null };
+
+      function fetchXrplTokenMarket(tokId) {
+        var now = Date.now();
+        var ck = "MKT_" + tokId;
+        if (PRICE_CACHE[ck] && (now - PRICE_CACHE[ck].ts) < 60000) return Promise.resolve(PRICE_CACHE[ck].m);
+        var entry = XRPL_TOKEN_MAP[tokId];
+        if (!entry) return Promise.resolve(null);
+        return fetch("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(entry.issuer))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var pairs = ((data && data.pairs) || []).filter(function (p) {
+              return p && p.chainId === "xrpl" && p.priceUsd && parseFloat(p.priceUsd) > 0 &&
+                p.baseToken && String(p.baseToken.address || "").toLowerCase().indexOf(entry.issuer.toLowerCase()) >= 0;
+            });
+            pairs.sort(function (a, b) { return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0); });
+            if (!pairs.length) return null;
+            var p = pairs[0];
+            var tokUsd = parseFloat(p.priceUsd);
+            var native = parseFloat(p.priceNative);
+            var xrpUsd = null;
+            if (p.quoteToken && p.quoteToken.symbol === "XRP" && native > 0) xrpUsd = tokUsd / native;
+            var m = { tokUsd: tokUsd, tokXrp: native > 0 ? native : null, xrpUsd: xrpUsd };
+            PRICE_CACHE[ck] = { m: m, ts: Date.now() };
+            if (tokUsd) PRICE_CACHE[tokId] = { usd: tokUsd, ts: Date.now() };
+            return m;
+          })
+          .catch(function () { return null; });
+      }
+
+      function fetchOutsideQuote(from, to, amount) {
+        var a = Math.round(amount * 1e6) / 1e6;
+        if (!(a >= 0.0001 && a <= 10000000)) return Promise.resolve(null);
+        return fetch("/api/outside-quote?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to) + "&amount=" + a.toFixed(6), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.ok === true && Number(j.estimatedAmount) > 0) return Number(j.estimatedAmount);
+            return null;
+          })
+          .catch(function () { return null; });
+      }
+
+      function fmtFeeAmt(n, dec) { return n.toLocaleString(undefined, { maximumFractionDigits: dec }); }
+
+      // Live quote for SOL <-> another world where SOL is converted through Outside Liquidity Help.
+      function renderLiveOutsideQuote(o, d, amt, tokId, oSym, dSym) {
+        var seq = ++QUOTE_SEQ;
+        var outEl = document.getElementById("leap-output");
+        var routingEl = document.getElementById("q-routing");
+        var other = o === "sol" ? d : o;
+        var otherCode = OUTSIDE_CHAIN[other];
+        outEl.value = "Fetching live quote...";
+        outEl.classList.add("is-text-quote");
+        routingEl.textContent = "Checking live market price...";
+
+        var marketP = other === "xrpl"
+          ? fetchXrplTokenMarket(tokId)
+          : Promise.resolve(null);
+        Promise.all([fetchSolUsdPrice(), marketP, other === "xrpl" ? Promise.resolve(null) : fetchNativeUsd(other)]).then(function (pre) {
+          if (seq !== QUOTE_SEQ) return;
+          var solUsd = pre[0];
+          var mkt = pre[1];
+          var bridgeFeePct = 0.005;
+          var netIn = amt * (1 - bridgeFeePct);
+          var fromCode = o === "sol" ? "sol" : otherCode;
+          var toCode = o === "sol" ? otherCode : "sol";
+          // For XRPL destination tokens the outside leg ends in XRP; for XRPL origin tokens it starts from XRP.
+          var quoteAmtP;
+          var tokXrp = null, xrpUsd = null, tokUsd = null, otherUsd = null;
+          if (other === "xrpl") {
+            if (!mkt || !mkt.tokUsd) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+            tokUsd = mkt.tokUsd; tokXrp = mkt.tokXrp; xrpUsd = mkt.xrpUsd;
+            if (!xrpUsd && tokXrp) xrpUsd = tokUsd / tokXrp;
+            if (o === "xrpl") {
+              // token -> XRP on the XRPL DEX, bridge fee taken from the XRP, then XRP -> SOL via outside liquidity
+              if (!tokXrp) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+              quoteAmtP = Promise.resolve(amt * tokXrp * (1 - bridgeFeePct));
+            } else {
+              quoteAmtP = Promise.resolve(netIn);
+            }
+          } else {
+            otherUsd = pre[2];
+            quoteAmtP = Promise.resolve(netIn);
+          }
+          quoteAmtP.then(function (legAmt) {
+            return fetchOutsideQuote(fromCode, toCode, legAmt).then(function (live) { return { legAmt: legAmt, live: live }; });
+          }).then(function (qr) {
+            if (seq !== QUOTE_SEQ) return;
+            if (qr.live === null || !solUsd) {
+              renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true);
+              return;
+            }
+            var live = qr.live, legAmt = qr.legAmt;
+            var spotLegOut, destPerLegUnit, destUsd, notionalUsd;
+            if (o === "sol") {
+              notionalUsd = amt * solUsd;
+              if (other === "xrpl") {
+                if (!xrpUsd) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+                spotLegOut = legAmt * solUsd / xrpUsd;          // XRP at spot
+                destUsd = tokUsd;
+                destPerLegUnit = tokXrp ? (1 / tokXrp) : (xrpUsd / tokUsd); // FUZZY per XRP
+              } else {
+                if (!otherUsd) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+                spotLegOut = legAmt * solUsd / otherUsd;
+                destUsd = otherUsd;
+                destPerLegUnit = 1;
+              }
+            } else {
+              if (other === "xrpl") {
+                notionalUsd = amt * tokUsd;
+                if (!xrpUsd) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+                spotLegOut = legAmt * xrpUsd / solUsd;          // SOL at spot
+              } else {
+                if (!otherUsd) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+                notionalUsd = amt * otherUsd;
+                spotLegOut = legAmt * otherUsd / solUsd;
+              }
+              destUsd = solUsd;
+              destPerLegUnit = 1;
+            }
+            if (!(spotLegOut > 0)) { renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, true); return; }
+            var outsidePct = Math.max(0, 1 - live / spotLegOut);
+            var grossDest = (spotLegOut / (1 - bridgeFeePct)) * destPerLegUnit; // destination units with no fees
+            var netOut = live * destPerLegUnit;
+            var graceApplied = false;
+            if (o === "sol" && other === "xrpl") {
+              // Live XRP baseline minus 0.001 XRP XRPL network reserve, converted to the XRPL token, with a 0.5% price grace.
+              var netXrp = Math.max(0, live - 0.001);
+              netOut = netXrp * destPerLegUnit * 0.995;
+              graceApplied = true;
+            }
+            var bridgeFeeTokens = grossDest * bridgeFeePct;
+            var outsideFeeTokens = Math.max(0, grossDest - bridgeFeeTokens - netOut);
+            var bridgeFeeUsd = notionalUsd * bridgeFeePct;
+            var outsideFeeUsd = Math.max(0, spotLegOut - live) * (o === "sol" && other === "xrpl" ? xrpUsd : destUsd);
+            var totalFeeTokens = bridgeFeeTokens + outsideFeeTokens;
+            var totalFeeUsd = bridgeFeeUsd + outsideFeeUsd;
+            var totalPct = notionalUsd > 0 ? totalFeeUsd / notionalUsd : bridgeFeePct + outsidePct;
+            var maxDec = netOut >= 100 ? 0 : (netOut >= 1 ? 2 : 6);
+            var feeDec = totalFeeTokens >= 100 ? 0 : (totalFeeTokens >= 1 ? 2 : 4);
+            outEl.value = netOut.toLocaleString(undefined, { maximumFractionDigits: maxDec });
+            outEl.classList.remove("is-text-quote");
+            document.getElementById("q-fee").textContent = "0.50%";
+            document.getElementById("q-outside-row").style.display = "flex";
+            document.getElementById("q-outside-fee").textContent = (outsidePct * 100).toFixed(2) + "%";
+            document.getElementById("q-total-row").style.display = "flex";
+            document.getElementById("q-total-fee").textContent = (totalPct * 100).toFixed(2) + "%";
+            var legSym = other === "xrpl" ? "XRP" : dSym;
+            if (o === "sol" && other === "xrpl") {
+              routingEl.textContent = amt + " SOL ($" + notionalUsd.toFixed(2) + ") · Outside Liquidity Help: " + legAmt.toFixed(4) + " SOL ≈ " + live.toFixed(4) + " XRP · 1 XRP ≈ " + Math.round(destPerLegUnit).toLocaleString() + " " + dSym + (graceApplied ? " · Est. min output (0.5% price grace)" : "");
+            } else if (o === "sol") {
+              routingEl.textContent = amt + " SOL ($" + notionalUsd.toFixed(2) + ") · Outside Liquidity Help: " + legAmt.toFixed(4) + " SOL ≈ " + live.toFixed(6) + " " + legSym;
+            } else {
+              routingEl.textContent = "$" + notionalUsd.toFixed(2) + " · Outside Liquidity Help: " + legAmt.toFixed(4) + " " + (other === "xrpl" ? "XRP" : oSym) + " ≈ " + live.toFixed(6) + " SOL";
+            }
+          });
+        });
+      }
+
+      function fetchNativeUsd(planet) {
+        var ids = { bnb: "BNB", stellar: "XLM", hedera: "HBAR", base: "ETH" };
+        var sym = ids[planet];
+        if (!sym) return Promise.resolve(null);
+        var now = Date.now();
+        var ck = "NAT_" + sym;
+        if (PRICE_CACHE[ck] && now - PRICE_CACHE[ck].ts < 60000) return Promise.resolve(PRICE_CACHE[ck].usd);
+        return fetch("https://api.dexscreener.com/latest/dex/search?q=" + sym + "%20USDT")
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var pairs = ((data && data.pairs) || []).filter(function (p) {
+              return p && p.baseToken && p.baseToken.symbol === sym && p.priceUsd && parseFloat(p.priceUsd) > 0 &&
+                p.quoteToken && /^(USDT|USDC|USD)$/.test(p.quoteToken.symbol);
+            });
+            pairs.sort(function (a, b) { return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0); });
+            var usd = pairs.length ? parseFloat(pairs[0].priceUsd) : null;
+            if (usd) PRICE_CACHE[ck] = { usd: usd, ts: Date.now() };
+            return usd;
+          })
+          .catch(function () { return null; });
+      }
+
+      function renderLiveSolQuote(o, d, amt, bridgeFeePct, tokId, oSym, dSym, estimatedFallback) {
+        var seqOuter = null;
+        var seq = ++QUOTE_SEQ;
+        var outEl = document.getElementById("leap-output");
+        var routingEl = document.getElementById("q-routing");
+        var cachedSol = PRICE_CACHE.SOL && PRICE_CACHE.SOL.usd;
+        var cachedTok = PRICE_CACHE[tokId] && PRICE_CACHE[tokId].usd;
+        if (!cachedSol || !cachedTok) {
+          outEl.value = "Fetching live quote...";
+          outEl.classList.add("is-text-quote");
+          routingEl.textContent = "Checking live market price...";
+        }
+        Promise.all([fetchSolUsdPrice(), fetchTokenUsdPrice(tokId)]).then(function (res) {
+          if (seq !== QUOTE_SEQ) return;
+          var solUsd = res[0];
+          var tokUsd = res[1];
+          if (!solUsd || !tokUsd) {
+            outEl.value = "Live quote unavailable";
+            outEl.classList.add("is-text-quote");
+            routingEl.textContent = "Routed via outside liquidity";
+            return;
+          }
+          var grossOut, unitRate, notionalUsd;
+          if (o === "sol") {
+            unitRate = solUsd / tokUsd;
+            grossOut = amt * unitRate;
+            notionalUsd = amt * solUsd;
+          } else {
+            unitRate = tokUsd / solUsd;
+            grossOut = amt * unitRate;
+            notionalUsd = amt * tokUsd;
+          }
+          var outsidePct = 0.003;
+          var bridgeFeeTokens = grossOut * bridgeFeePct;
+          var bridgeFeeUsd = notionalUsd * bridgeFeePct;
+          var outsideFeeTokens = grossOut * outsidePct;
+          var outsideFeeUsd = notionalUsd * outsidePct;
+          var totalPct = bridgeFeePct + outsidePct;
+          var totalFeeTokens = bridgeFeeTokens + outsideFeeTokens;
+          var totalFeeUsd = bridgeFeeUsd + outsideFeeUsd;
+          var netOut = Math.max(0, grossOut - totalFeeTokens);
+          var maxDec = netOut >= 100 ? 0 : (netOut >= 1 ? 2 : 6);
+          var feeDec = totalFeeTokens >= 100 ? 0 : (totalFeeTokens >= 1 ? 2 : 4);
+          outEl.value = netOut.toLocaleString(undefined, { maximumFractionDigits: maxDec });
+          outEl.classList.remove("is-text-quote");
+
+          var feeEl = document.getElementById("q-fee");
+          var outRow = document.getElementById("q-outside-row");
+          var outFeeEl = document.getElementById("q-outside-fee");
+          var totRow = document.getElementById("q-total-row");
+          var totFeeEl = document.getElementById("q-total-fee");
+
+          if (bridgeFeePct > 0) {
+            feeEl.textContent = "0.50%";
+          } else {
+            feeEl.textContent = "0%";
+          }
+          outRow.style.display = "flex";
+          outFeeEl.textContent = (estimatedFallback ? "Est. " : "") + "0.30%";
+          totRow.style.display = "flex";
+          totFeeEl.textContent = (totalPct * 100).toFixed(2) + "%";
+
+          if (o === "sol") {
+            routingEl.textContent = amt + " SOL ($" + notionalUsd.toFixed(2) + ") · 1 SOL ≈ " + Math.round(unitRate).toLocaleString() + " " + dSym;
+          } else {
+            routingEl.textContent = "$" + notionalUsd.toFixed(2) + " · 1 " + oSym + " ≈ " + unitRate.toFixed(6) + " SOL";
+          }
+        });
+      }
+
+      function syncUI() {
+        var o = originSelect.value;
+        var d = destSelect.value;
+        var om = PLANET_META[o] || PLANET_META.xrpl;
+        var dm = PLANET_META[d] || PLANET_META.solana;
+        var oSym = getTokenSymbolForPlanet(o, activeToken);
+        var dSym = getTokenSymbolForPlanet(d, activeToken);
+        updateDropdownOptionLabels();
+        legendOrigin.textContent = om.chain + " (" + oSym + ")";
+        legendDest.textContent = dm.chain + " (" + dSym + ")";
+        document.getElementById("origin-chain-tag").textContent = om.chain;
+        document.getElementById("dest-chain-tag").textContent = dm.chain;
+        document.getElementById("q-gate-addr").textContent = getTokenAddressForPlanet(d, activeToken);
+
+        cards.forEach(function (c) {
+          var p = c.getAttribute("data-planet");
+          var tag = c.querySelector(".role-tag");
+          c.classList.remove("selected-origin", "selected-dest");
+          if (p === o) {
+            c.classList.add("selected-origin");
+            tag.textContent = "ORIGIN";
+          } else if (p === d) {
+            c.classList.add("selected-dest");
+            tag.textContent = "DEST";
+          } else {
+            tag.textContent = "SELECT";
+          }
+        });
+
+        var amt = parseFloat(document.getElementById("leap-amount").value) || 0;
+        var isSolPair = (o === "sol" && d !== "sol") || (d === "sol" && o !== "sol");
+        var isSolSwap = (o === "sol" && d === "solana") || (o === "solana" && d === "sol");
+        var submitBtn = document.getElementById("leap-submit-btn");
+        var outEl = document.getElementById("leap-output");
+        if (isSolPair) {
+          var bridgeFeePct = isSolSwap ? 0 : 0.005;
+          document.getElementById("q-rail").textContent = isSolSwap ? "Solana Standard Swap" : "Quantum Gate · Swap + Bridge";
+          document.getElementById("q-fee").textContent = isSolSwap ? "0%" : "0.50%";
+          submitBtn.textContent = isSolSwap ? "Execute Live Testnet Leap →" : "Execute Live Testnet Leap →";
+          if (amt <= 0) {
+            outEl.value = "0";
+            outEl.classList.remove("is-text-quote");
+            document.getElementById("q-routing").textContent = "Live market rate via outside liquidity";
+          } else {
+            var otherSide = o === "sol" ? d : o;
+            if (OUTSIDE_CHAIN[otherSide]) {
+              renderLiveOutsideQuote(o, d, amt, activeToken, oSym, dSym);
+            } else {
+              renderLiveSolQuote(o, d, amt, bridgeFeePct, activeToken, oSym, dSym, otherSide === "xahau" || otherSide === "midnight");
+            }
+          }
+        } else {
+          var fee = amt * 0.005;
+          var needsOutside = amt > 10000000;
+          var outsideFee = needsOutside ? amt * 0.003 : 0;
+          var totalFee = fee + outsideFee;
+          var net = Math.max(0, amt - totalFee);
+          var outRow2 = document.getElementById("q-outside-row");
+          var totRow2 = document.getElementById("q-total-row");
+          document.getElementById("q-rail").textContent = needsOutside ? "Quantum Gate + Outside Liquidity" : "Quantum Gate · Bridged Rail";
+          document.getElementById("q-fee").textContent = "0.50%";
+          if (needsOutside) {
+            outRow2.style.display = "flex";
+            document.getElementById("q-outside-fee").textContent = "Est. 0.30%";
+            totRow2.style.display = "flex";
+            document.getElementById("q-total-fee").textContent = "0.80%";
+            document.getElementById("q-routing").textContent = "Bridge Pool + Outside Liquidity Help";
+          } else {
+            outRow2.style.display = "none";
+            totRow2.style.display = "none";
+            document.getElementById("q-routing").textContent = "Direct Quantum Gate Settlement";
+          }
+          outEl.value = net.toLocaleString(undefined, { maximumFractionDigits: 2 });
+          outEl.classList.remove("is-text-quote");
+          
+        }
+      }
+
+      var KNOWN_ADDRS = {
+        "rhcatyudz6pg3aqqcvesrdjhof4qhrc4nkklqp5nqad": { sym: null, label: "Solana Multi-Token Gate" },
+        "rhcatzfffqikzz2bugzimejhp9phzitrp": { sym: null, label: "Xahau Multi-Token Gate" },
+        "rhcatzfffqikzz2bugzimkejhp9phzitrp": { sym: null, label: "Xahau Multi-Token Gate" },
+        "0x188ca78896c891149a53227ab34af8eb5e391589": { sym: null, label: "Shared EVM Multi-Token Gate" },
+        "gcrhcatw2hoh7huohcwt3vsykikcr4t2grh5eca2j4mfji6uc4eh7iug": { sym: null, label: "Stellar Multi-Token Gate" },
+        "mn_addr1rhcat8rz3rma0p3u83rqrzxdrghpd6j6ss7dluul2na8kkzucyeslux855": { sym: null, label: "Midnight Multi-Token Gate" }
+      };
+      XRPL_TOKENS.forEach(function (t) {
+        KNOWN_ADDRS[t.issuer.toLowerCase()] = { sym: t.id, label: t.id + " → " + t.bridged + (t.origin === "solana" ? " (Solana Origin)" : " (XRPL Origin)") };
+      });
+
+      function getRouteTokens(o, d) {
+        var list = XRPL_TOKENS.map(function (t) {
+          return { id: t.id, bridged: t.bridged, issuer: t.issuer, name: t.name, origin: t.origin };
+        });
+        if (o === "midnight" || d === "midnight") {
+          list.push({ id: "NIGHT", bridged: "NIGHT", issuer: PLANET_META.midnight.addr });
+        }
+        return list;
+      }
+
+      var TOKEN_LOGOS = {"FUZZY":"/assets/tokens/fuzzy.png","SEAL":"/assets/tokens/seal.png","FARM":"/assets/tokens/farm.png","DROP":"/assets/tokens/drop.png","ARMY":"/assets/tokens/army.png","PHOENIX":"/assets/tokens/phoenix.png","BEARCHAMP":"/assets/tokens/bearchamp.png","LHT":"/assets/tokens/lht.png","PROFIT":"/assets/tokens/profit.png","DEEPTIDE":"/assets/tokens/deeptide.png","XMEN":"/assets/tokens/xmen.png","XMEMES":"/assets/tokens/xmemes.jpg","BP":"/assets/tokens/bp.png","XRP":"/assets/tokens/xrp.png","SOL":"/assets/tokens/sol.png","XAH":"/assets/tokens/xah.png","XLM":"/assets/tokens/xlm.png","ETH":"/assets/tokens/eth.png","BNB":"/assets/tokens/bnb.png","HBAR":"/assets/tokens/hbar.png","NIGHT":"/assets/tokens/night.png"};
+      function tokenLogoHtml(key, size) {
+        if (!Object.prototype.hasOwnProperty.call(TOKEN_LOGOS, key)) return '';
+        var cls = 'qg-token-logo' + (key === 'XRP' ? ' qg-logo-light' : '') +
+          (key === 'XMEMES' ? ' qg-logo-xmemes' : '') + (key === 'BP' ? ' qg-logo-bp' : '');
+        return '<img class="' + cls + '" src="' + TOKEN_LOGOS[key] + '" width="' + size + '" height="' + size + '" alt="" decoding="async">';
+      }
+
+      function updateTokenBadge() {
+        var o = originSelect.value;
+        var d = destSelect.value;
+        var om = PLANET_META[o] || PLANET_META.xrpl;
+        var dm = PLANET_META[d] || PLANET_META.solana;
+        var allowed = getRouteTokens(o, d);
+        if (!allowed.some(function (t) { return t.id === activeToken; })) {
+          activeToken = "FUZZY";
+        }
+        var oSym = getTokenSymbolForPlanet(o, activeToken);
+        var dSym = getTokenSymbolForPlanet(d, activeToken);
+        activeTokenBadge.textContent = om.chain + " " + oSym + " → " + dm.chain + " " + dSym;
+        if (triggerOrbBadge) {
+          var logoKey = oSym === "SOL" ? "SOL" : (activeToken === "NIGHT" ? "NIGHT" : activeToken);
+          triggerOrbBadge.innerHTML = tokenLogoHtml(logoKey, 38) || oSym.slice(0, 2).toUpperCase().replace(/[^A-Z0-9]/g, "");
+          triggerOrbBadge.classList.toggle("token-orb-bp", activeToken === "BP");
+          triggerOrbBadge.classList.toggle("token-orb-xmemes", activeToken === "XMEMES" && (oSym === "XMEMES" || oSym === "BXMEMES"));
+        }
+        if (triggerAddrSub) triggerAddrSub.textContent = getTokenAddressForPlanet(o, activeToken);
+      }
+
+      var modalBackdrop = document.getElementById("token-modal-backdrop");
+      var modalSearch = document.getElementById("token-modal-search");
+      var modalQuick = document.getElementById("token-modal-quick");
+      var modalList = document.getElementById("token-modal-list");
+
+      function closeTokenModal() {
+        if (modalBackdrop) modalBackdrop.classList.remove("open");
+      }
+
+      function selectTokenAndClose(tokId) {
+        if (tokId === "BP" && activeToken !== "BP") {
+          originSelect.value = "solana";
+          destSelect.value = "xrpl";
+          activeToken = tokId;
+          originSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          destSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        activeToken = tokId;
+        updateTokenBadge();
+        syncUI();
+        var picked = XRPL_TOKEN_MAP[tokId];
+        var previousPick = window.userPickedToken;
+        window.userPickedToken = {
+          id: tokId,
+          address: picked ? picked.issuer : "",
+          origin: originSelect.value,
+          sequence: previousPick ? previousPick.sequence + 1 : 1
+        };
+        closeTokenModal();
+      }
+
+      function renderTokenModal(query) {
+        var q = (query || "").trim().toLowerCase();
+        var o = originSelect.value;
+        var d = destSelect.value;
+        var om = PLANET_META[o] || PLANET_META.xrpl;
+        var dm = PLANET_META[d] || PLANET_META.solana;
+        var tokens = getRouteTokens(o, d);
+
+        // Quick-pick top 4 chips
+        modalQuick.innerHTML = "";
+        ["FUZZY", "SEAL", "FARM", "DROP"].forEach(function (sym) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "token-chip" + (activeToken === sym ? " active" : "");
+          b.textContent = sym;
+          if (TOKEN_LOGOS[sym]) {
+            b.insertAdjacentHTML("afterbegin", tokenLogoHtml(sym, 18));
+            b.classList.add("token-chip-logo");
+          }
+          b.addEventListener("click", function () { selectTokenAndClose(sym); });
+          modalQuick.appendChild(b);
+        });
+
+        // Filter list by ticker or issuer/gate address
+        var filtered = tokens.filter(function (t) {
+          if (!q) return true;
+          var gateAddr = getTokenAddressForPlanet(o, t.id).toLowerCase();
+          return (
+            t.id.toLowerCase().indexOf(q) !== -1 ||
+            t.bridged.toLowerCase().indexOf(q) !== -1 ||
+            t.issuer.toLowerCase().indexOf(q) !== -1 ||
+            (t.name && t.name.toLowerCase().indexOf(q) !== -1) ||
+            gateAddr.indexOf(q) !== -1
+          );
+        });
+
+        modalList.innerHTML = "";
+        if (filtered.length > 0) {
+          filtered.forEach(function (t) {
+            var row = document.createElement("button");
+            row.type = "button";
+            row.className = "qg-token-row" + (t.id === activeToken ? " active" : "");
+            var addrShown = t.id === "BP" ? t.issuer : getTokenAddressForPlanet(o, t.id);
+            var escModal = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
+            row.innerHTML =
+              '<div class="qg-token-row-left">' +
+                '<div class="token-orb-badge' + (t.id === "XMEMES" ? ' token-orb-xmemes' : t.id === "BP" ? ' token-orb-bp' : '') + '" style="width:32px;height:32px;font-size:11px;">' + (tokenLogoHtml(t.id, 32) || escModal(t.id.slice(0, 2))) + '</div>' +
+                '<div>' +
+                  '<div class="qg-token-row-name">' + escModal(t.name || t.id) + (t.bridged !== t.id ? ' → ' + escModal(t.bridged) : '') + '</div>' +
+                  '<div class="qg-token-row-addr">' + escModal(addrShown) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="qg-token-row-badge">✓ Verified</span>';
+            row.addEventListener("click", function () { selectTokenAndClose(t.id); });
+            modalList.appendChild(row);
+          });
+        } else {
+          var raw = (query || "").trim();
+          var unlisted = document.createElement("div");
+          unlisted.className = "qg-modal-unlisted";
+          unlisted.innerHTML =
+            '<div><strong>Not bridged on ' + (function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); })(om.chain) + ' → ' + (function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); })(dm.chain) + ' yet.</strong><br>Want to add <code>' + (function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); })(raw) + '</code> to the Quantum Gate?</div>' +
+            '<button type="button" class="token-launchpad-btn" id="modal-send-launchpad">Apply on Launchpad →</button>';
+          modalList.appendChild(unlisted);
+          var lpBtn = document.getElementById("modal-send-launchpad");
+          if (lpBtn) {
+            lpBtn.addEventListener("click", function () {
+              var lpAddr = document.getElementById("lp-token-addr");
+              var lpChains = document.getElementById("lp-target-chains");
+              var lpCard = document.getElementById("launchpad-form-card");
+              if (lpAddr) lpAddr.value = om.chain + " · " + raw;
+              if (lpChains) lpChains.value = om.chain + " ↔ " + dm.chain;
+              closeTokenModal();
+              var lpSec = document.getElementById("launchpad");
+              if (lpSec) lpSec.scrollIntoView({ behavior: "smooth" });
+              if (lpCard) {
+                lpCard.classList.add("launchpad-flash");
+                setTimeout(function () { lpCard.classList.remove("launchpad-flash"); }, 1800);
+              }
+            });
+          }
+        }
+      }
+
+      document.getElementById("open-token-modal").addEventListener("click", function () {
+        modalSearch.value = "";
+        renderTokenModal("");
+        modalBackdrop.classList.add("open");
+        setTimeout(function () { modalSearch.focus(); }, 40);
+      });
+      document.getElementById("close-token-modal").addEventListener("click", closeTokenModal);
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) closeTokenModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeTokenModal();
+      });
+      function refreshModalFromSearch() {
+        renderTokenModal(modalSearch.value);
+      }
+      function selectSingleMatchOnEnter() {
+        var rows = modalList.querySelectorAll(".qg-token-row");
+        if (rows.length === 1 && modalSearch.value.trim()) rows[0].click();
+      }
+      modalSearch.addEventListener("input", refreshModalFromSearch);
+      modalSearch.addEventListener("paste", function () {
+        setTimeout(refreshModalFromSearch, 0);
+      });
+      modalSearch.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          refreshModalFromSearch();
+          selectSingleMatchOnEnter();
+        }
+      });
+
+      cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          var p = card.getAttribute("data-planet");
+          var pickedDest = false;
+          if (nextPick === "origin") {
+            if (p === destSelect.value) destSelect.value = originSelect.value;
+            originSelect.value = p;
+            nextPick = "dest";
+          } else {
+            if (p === originSelect.value) originSelect.value = destSelect.value;
+            destSelect.value = p;
+            nextPick = "origin";
+            pickedDest = true;
+          }
+          syncUI();
+          updateTokenBadge();
+          if (pickedDest) {
+            var targetConsole = document.getElementById("leap-console");
+            if (targetConsole) targetConsole.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (consoleCard) {
+              consoleCard.classList.add("route-pulse");
+              setTimeout(function () { consoleCard.classList.remove("route-pulse"); }, 1600);
+            }
+          }
+        });
+      });
+
+      originSelect.addEventListener("change", function () { syncUI(); updateTokenBadge(); });
+      destSelect.addEventListener("change", function () { syncUI(); updateTokenBadge(); });
+      document.getElementById("leap-amount").addEventListener("input", syncUI);
+
+      document.getElementById("flip-direction").addEventListener("click", function () {
+        var tmp = originSelect.value;
+        originSelect.value = destSelect.value;
+        destSelect.value = tmp;
+        syncUI();
+        updateTokenBadge();
+      });
+
+      syncUI();
+      updateTokenBadge();
+    })();
+  </script>
+
+
+  <script id="qt-live-testnet-js">
+    (function () {
+      const CHAIN_MAP = {
+        xrpl: 'xrpl', xrp: 'xrpl', fuzzy: 'xrpl',
+        solana: 'solana', sol: 'solana', bfuzzy: 'solana',
+        xahau: 'xahau', xah: 'xahau',
+        stellar: 'stellar', xlm: 'stellar',
+        base: 'base_sepolia', base_sepolia: 'base_sepolia', eth: 'base_sepolia',
+        bnb: 'bnb_testnet', bnb_testnet: 'bnb_testnet', bsc: 'bnb_testnet',
+        hedera: 'hedera_testnet', hedera_testnet: 'hedera_testnet', hbar: 'hedera_testnet',
+        midnight: 'midnight_testnet', midnight_testnet: 'midnight_testnet', night: 'midnight_testnet',
+      };
+      const fmt = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 6 });
+      const shortHash = (h) => h ? h.slice(0, 10) + '…' + h.slice(-6) : '—';
+      const qgEsc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const qgUrl = (v) => {
+        try {
+          const u = new URL(String(v ?? ''), window.location.href);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? qgEsc(u.href) : '#';
+        } catch (_) { return '#'; }
+      };
+      let tnStatus = null;
+
+      function mapChain(val) {
+        if (!val) return '';
+        const k = String(val).toLowerCase().trim();
+        if (CHAIN_MAP[k]) return CHAIN_MAP[k];
+        for (const key of Object.keys(CHAIN_MAP)) {
+          if (k.includes(key)) return CHAIN_MAP[key];
+        }
+        return k;
+      }
+
+      function getChainObj(id) {
+        if (!tnStatus || !tnStatus.chains) return null;
+        return tnStatus.chains.find((c) => c.id === id) || null;
+      }
+
+      function updateButtonState() {
+        const btn = document.getElementById('leap-submit-btn');
+        try {
+          if (JSON.parse(localStorage.getItem('qg-testnet-wallets-v1') || '{}').mode === 'external') return;
+        } catch (_) {}
+        const selFrom = document.getElementById('origin-select');
+        const selTo = document.getElementById('dest-select');
+        if (!btn || !selFrom || !selTo) return;
+        const fromId = mapChain(selFrom.value);
+        const toId = mapChain(selTo.value);
+        const cFrom = getChainObj(fromId);
+        const cTo = getChainObj(toId);
+
+        btn.disabled = false;
+        btn.classList.remove('btn-disabled', 'faucet-mode');
+        btn.classList.add('qt-live-btn');
+
+        if (!tnStatus) {
+          btn.textContent = 'EXECUTE LIVE TESTNET LEAP →';
+          return;
+        }
+        if (fromId === toId) {
+          btn.textContent = 'SELECT TWO DIFFERENT WORLDS';
+          btn.classList.add('faucet-mode');
+          return;
+        }
+        const needTap = [cFrom, cTo].find((c) => c && !c.liveExecutable);
+        if (needTap) {
+          btn.textContent = 'FUND ' + needTap.name.split(' ')[0].toUpperCase() + ' TESTNET FAUCET →';
+          btn.classList.add('faucet-mode');
+        } else if (fromId !== 'xrpl' && toId !== 'xrpl') {
+          btn.textContent = 'ROUTE VIA XRPL HUB (SELECT XRPL ORIGIN OR DEST)';
+          btn.classList.add('faucet-mode');
+        } else {
+          btn.textContent = 'EXECUTE LIVE TESTNET LEAP →';
+        }
+      }
+
+      function updatePlanetBadges() {
+        if (!tnStatus || !tnStatus.chains) return;
+        document.querySelectorAll('.planet-card[data-planet]').forEach((card) => {
+          const cid = mapChain(card.getAttribute('data-planet'));
+          const c = getChainObj(cid);
+          if (!c) return;
+          let badge = card.querySelector('.qt-planet-badge');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'qt-planet-badge';
+            const body = card.querySelector('.planet-body') || card;
+            body.appendChild(badge);
+          }
+          if (c.liveExecutable) {
+            badge.className = 'qt-planet-badge live';
+            badge.textContent = '● LIVE ON-CHAIN';
+          } else {
+            badge.className = 'qt-planet-badge faucet';
+            badge.textContent = '○ FAUCET READY';
+          }
+        });
+      }
+
+      async function syncTestnetStatus() {
+        try {
+          const r = await fetch('/api/testnet/status', { cache: 'no-store' });
+          const d = await r.json();
+          if (!d || !d.ok) return;
+          tnStatus = d;
+          const vEl = document.getElementById('qt-res-vault');
+          const bEl = document.getElementById('qt-res-bridged');
+          const fEl = document.getElementById('qt-res-fee');
+          const pEl = document.getElementById('qt-res-proof');
+          if (vEl) vEl.textContent = fmt(d.invariant.xrplVaultFuzzy) + ' FUZZY';
+          if (bEl) bEl.textContent = fmt(d.invariant.totalBridgedSupply) + ' BFUZZY';
+          if (fEl) fEl.textContent = fmt(d.invariant.xrplFeeVaultFuzzy) + ' FUZZY';
+          if (pEl) pEl.textContent = (d.invariant.backed1to1 && d.invariant.zeroBurnVerified) ? 'BACKED 1:1 · ZERO BURN ✓' : (d.invariant.backed1to1 ? 'BACKED 1:1 ✓' : (d.invariant.rpcStatus === 'degraded' ? 'RESERVE CHECK DEGRADED' : 'CHECK RESERVES'));
+          updatePlanetBadges();
+          updateButtonState();
+        } catch (_) {}
+      }
+
+      function showPanel(cls, html) {
+        const p = document.getElementById('testnet-exec-panel');
+        if (!p) return;
+        p.className = 'qt-exec-panel show ' + cls;
+        p.innerHTML = html;
+        p.querySelectorAll('[data-copy]').forEach((b) => {
+          b.addEventListener('click', () => {
+            navigator.clipboard.writeText(b.getAttribute('data-copy')).then(() => {
+              const old = b.textContent;
+              b.textContent = 'Copied ✓';
+              setTimeout(() => (b.textContent = old), 1400);
+            });
+          });
+        });
+      }
+
+      const btn = document.getElementById('leap-submit-btn');
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          const selFrom = document.getElementById('origin-select');
+          const selTo = document.getElementById('dest-select');
+          const amtEl = document.getElementById('leap-amount');
+          const fromId = mapChain(selFrom ? selFrom.value : 'xrpl');
+          const toId = mapChain(selTo ? selTo.value : 'stellar');
+          const rawAmt = Number(amtEl ? amtEl.value : 100000);
+          const amount = Math.max(100, Math.min(25000000, Math.round(rawAmt || 100000)));
+
+          if (typeof window.qgSelectedToken === 'function' && window.qgSelectedToken() === 'BP') {
+            showPanel('warn', '<strong>BP / BBP is available for quotes.</strong> Live testnet bridge execution currently supports FUZZY / BFUZZY only. Select FUZZY to continue.');
+            return;
+          }
+
+          if (fromId === toId) {
+            showPanel('warn', '<strong>Select two different worlds</strong> to run a live testnet transfer.');
+            return;
+          }
+
+          const cFrom = getChainObj(fromId);
+          const cTo = getChainObj(toId);
+          const needTap = [cFrom, cTo].find((c) => c && !c.liveExecutable);
+          if (needTap) {
+            const addr = needTap.addresses.authority || needTap.addresses.issuer || needTap.addresses.vault || '';
+            showPanel('warn',
+              '<strong>' + qgEsc(needTap.name) + ' is ready for a free testnet faucet tap</strong><br>' +
+              'Send free testnet ' + qgEsc(needTap.nativeSymbol) + ' to this ephemeral testnet wallet to activate live on-chain transfers:<br>' +
+              '<code style="display:block;margin-top:6px;padding:7px 9px;background:rgba(2,6,23,0.8);border-radius:8px;word-break:break-all;font-size:11px;color:#fde68a;">' + qgEsc(addr) + '</code>' +
+              '<div class="qt-mini-row">' +
+                '<button type="button" class="qt-mini-btn" data-copy="' + qgEsc(addr) + '">Copy Testnet Address</button>' +
+                '<a class="qt-mini-btn" href="' + qgUrl(needTap.faucetUrl) + '" target="_blank" rel="noopener noreferrer">Open Free Faucet ↗</a>' +
+                '<a class="qt-mini-btn" href="./network.html">View All 8 Chains in Mission Control →</a>' +
+              '</div>'
+            );
+            return;
+          }
+
+          if (fromId !== 'xrpl' && toId !== 'xrpl') {
+            showPanel('warn', '<strong>Hub-and-Spoke Testnet Routing:</strong> Choose <strong>XRPL</strong> as either Origin or Destination to run a live 1:1 custody transfer (e.g. XRPL ↔ Stellar or XRPL ↔ Xahau).');
+            return;
+          }
+
+          btn.disabled = true;
+          const prevLabel = btn.textContent;
+          btn.textContent = 'EXECUTING LIVE ON-CHAIN (8–15s)…';
+          showPanel('', '<strong>Locking &amp; verifying on ' + qgEsc(cFrom ? cFrom.name : fromId) + '…</strong><br>Waiting for validated ledger confirmation and destination settlement on ' + qgEsc(cTo ? cTo.name : toId) + '.');
+
+          try {
+            const sendDemo = async () => {
+              const sr = await fetch('/api/testnet/session', { cache: 'no-store', credentials: 'same-origin' });
+              const session = await sr.json();
+              if (!sr.ok || !session.ok || !session.token) throw new Error(session.message || session.reason || 'Could not start a Quantum Gate session.');
+              return fetch('/api/testnet/bridge', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-QG-Session': session.token,
+                  'X-QG-Chain': fromId === 'xrpl' ? toId : fromId
+                },
+                body: JSON.stringify({ fromChain: fromId, toChain: toId, amount }),
+              });
+            };
+            let r = await sendDemo();
+            if (r.status === 403) {
+              const rejected = await r.clone().json().catch(() => ({}));
+              if (rejected.reason === 'invalid_session') r = await sendDemo();
+            }
+            const d = await r.json();
+            if (!r.ok || !d.ok) {
+              showPanel('err', '<strong>Transfer blocked:</strong> ' + qgEsc(d.message || d.reason || ('HTTP ' + r.status)));
+            } else {
+              const t = d.transfer;
+              showPanel('ok',
+                '<strong style="color:#6ee7b7;">✓ CONFIRMED LIVE ON-CHAIN (' + qgEsc(String(t.direction ?? '').toUpperCase()) + ')</strong><br>' +
+                'Amount: <strong>' + qgEsc(fmt(t.amount)) + '</strong> · Bridge Fee: <strong>' + (t.bridgeFee ? qgEsc(fmt(t.bridgeFee)) + ' FUZZY (0.50%)' : '0%') + '</strong> · Net Delivered: <strong>' + qgEsc(fmt(t.netDelivered)) + '</strong><br>' +
+                'Lock / Vault Return Tx: <a href="' + qgUrl(t.lockExplorerUrl) + '" target="_blank" rel="noopener noreferrer">' + qgEsc(shortHash(t.lockTxHash)) + ' ↗</a><br>' +
+                'Vault Release / Unlock Tx: <a href="' + qgUrl(t.releaseExplorerUrl) + '" target="_blank" rel="noopener noreferrer">' + qgEsc(shortHash(t.releaseTxHash)) + ' ↗</a>' +
+                (t.feeTxHash ? '<br>0.50% Fee Tx: <a href="' + qgUrl(t.feeExplorerUrl) + '" target="_blank" rel="noopener noreferrer">' + qgEsc(shortHash(t.feeTxHash)) + ' ↗</a>' : '') +
+                '<div class="qt-mini-row"><span class="qt-proof-chip">' + ((t.reserveBacked1to1 === true && t.zeroBurnVerified === true) ? '1:1 RESERVE VERIFIED ✓' : 'RESERVE CHECK PENDING') + '</span><a class="qt-mini-btn" href="./network.html">View Live Ledger →</a></div>'
+              );
+              await syncTestnetStatus();
+            }
+          } catch (e) {
+            showPanel('err', '<strong>Network error:</strong> ' + qgEsc(e.message));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = prevLabel;
+            updateButtonState();
+          }
+        });
+      }
+
+      ['origin-select', 'dest-select'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => setTimeout(updateButtonState, 30));
+      });
+      const flip = document.getElementById('flip-direction');
+      if (flip) flip.addEventListener('click', () => setTimeout(updateButtonState, 50));
+      document.querySelectorAll('.planet-card').forEach((card) => {
+        card.addEventListener('click', () => setTimeout(updateButtonState, 50));
+      });
+
+      // Keep #leap-submit-btn synced after any amount/token/planet UI update
+      const amtInput = document.getElementById('leap-amount');
+      if (amtInput) amtInput.addEventListener('input', () => setTimeout(updateButtonState, 30));
+      const modalSearch = document.getElementById('token-modal-search');
+      if (modalSearch) modalSearch.addEventListener('input', () => setTimeout(updateButtonState, 50));
+      document.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && (ev.target.closest('.token-row') || ev.target.closest('.planet-card') || ev.target.closest('#flip-direction'))) {
+          setTimeout(updateButtonState, 60);
+        }
+      });
+      syncTestnetStatus();
+    })();
+  </script>
+  <script src="./trade.js?v=20261226buyux1"></script>
+  <script src="./wallet-connect.js?v=20261226trade2"></script>
+  <script src="./i18n.js?v=20261226i18n1"></script>
+  <script src="./tour.js?v=20261226tour3"></script>
+</body>
+</html>
